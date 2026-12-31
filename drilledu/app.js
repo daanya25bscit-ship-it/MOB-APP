@@ -523,20 +523,18 @@ function renderSearch(query = '') {
   if (!results) return;
   const q = query.trim().toLowerCase();
   const pool = [
+    { icon: '🌊', tag: 'Disaster', title: 'Flood', text: 'A flood happens when water overflows onto normally dry land due to heavy rainfall, overflowing rivers, or dam releases. Move to higher ground and never walk or drive through moving floodwater.', action: () => { window.location.href = 'disaster.html?topic=flood'; } },
+    { icon: '🌍', tag: 'Disaster', title: 'Earthquake', text: 'An earthquake is sudden shaking of the ground caused by shifting tectonic plates. Drop, Cover, and Hold On away from glass, windows, and elevators.', action: () => { window.location.href = 'disaster.html?topic=earthquake'; } },
+    { icon: '🔥', tag: 'Disaster', title: 'Fire', text: 'A fire spreads heat, flames, and toxic smoke. Stay low beneath smoke, test doors for heat, use stairs only, and evacuate to the assembly point.', action: () => { window.location.href = 'disaster.html?topic=fire'; } },
+    { icon: '🌀', tag: 'Disaster', title: 'Cyclone', text: 'A cyclone is a powerful rotating storm bringing strong winds, heavy rain, and coastal storm surges. Lock doors and windows and shelter in an interior room.', action: () => { window.location.href = 'disaster.html?topic=cyclone'; } },
+    { icon: '⛰️', tag: 'Disaster', title: 'Landslide', text: 'A landslide happens when rocks, soil, or debris slide rapidly down a hillside. Watch for ground cracks, tilting trees, and move away from the slope.', action: () => { window.location.href = 'disaster.html?topic=landslide'; } },
     ...DRILLS.map(d => ({
       icon: d.icon,
-      tag: 'Disaster',
-      title: d.title,
+      tag: 'Drill',
+      title: `${d.title} Drill`,
       text: d.steps.join(' '),
       action: () => openDrill(d.id)
     })),
-    {
-      icon: '⛰️',
-      tag: 'Disaster',
-      title: 'Landslide Guide',
-      text: 'Slope warnings, heavy rainfall, evacuation away from landslides.',
-      action: () => { window.location.href = 'disaster.html?topic=landslide'; }
-    },
     ...SAFETY_TIPS.map(t => ({
       icon: t.icon,
       tag: 'Safety Tip',
@@ -559,23 +557,41 @@ function renderSearch(query = '') {
     p.tag.toLowerCase().includes(q)
   ) : pool;
 
+  const esc = (s) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const highlight = (text) => {
+    const safe = esc(text);
+    if (!q) return safe;
+    const re = new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+    return safe.replace(re, '<mark style="background:#dbeafe;color:#1e40af;border-radius:4px;padding:0 2px;">$1</mark>');
+  };
+
   results.innerHTML = '';
+  const countEl = document.createElement('p');
+  countEl.className = 'item-sub';
+  countEl.style.marginBottom = '4px';
+  countEl.textContent = q ? `${filtered.length} matching result${filtered.length === 1 ? '' : 's'} for "${query.trim()}"` : `Showing all ${filtered.length} resources`;
+  results.appendChild(countEl);
+
   if (filtered.length === 0) {
-    results.innerHTML = `<p class="section-sub">No results found for "${query}".</p>`;
+    const empty = document.createElement('p');
+    empty.className = 'section-sub';
+    empty.textContent = `No matching disaster information found for "${query.trim()}". Try searching for flood, earthquake, fire, cyclone, landslide, or 112.`;
+    results.appendChild(empty);
     return;
   }
   filtered.forEach(item => {
     const card = document.createElement('div');
     card.className = 'item-card';
+    const desc = item.text.length > 130 ? `${item.text.slice(0, 130)}...` : item.text;
     card.innerHTML = `
       <div class="item-main">
         <span class="item-icon">${item.icon}</span>
         <div>
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <span class="item-title">${item.title}</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px;">
+            <span class="item-title">${highlight(item.title)}</span>
             <span class="badge" style="font-size:0.68rem;padding:2px 7px;">${item.tag}</span>
           </div>
-          <div class="item-sub">${item.text.slice(0, 90)}${item.text.length > 90 ? '...' : ''}</div>
+          <div class="item-sub">${highlight(desc)}</div>
         </div>
       </div>
       <button class="btn btn-secondary btn-sm" type="button">Open</button>
