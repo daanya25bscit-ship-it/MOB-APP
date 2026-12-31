@@ -411,23 +411,64 @@ const SAFETY_TIPS = [
 const QUIZ_QUESTIONS = [
   {
     q: 'What should you do first during an earthquake?',
-    options: ['Run to the elevator', 'Drop, Cover, and Hold On', 'Stand by a window'],
-    answer: 1
+    options: [
+      'Run to the nearest elevator',
+      'Drop, Cover, and Hold On',
+      'Stand beside a glass window',
+      'Climb onto the roof immediately'
+    ],
+    answer: 1,
+    explain: 'Drop to your hands and knees, take cover under a sturdy table, and hold on until shaking stops.'
   },
   {
-    q: 'During a fire, how should you escape a smoky room?',
-    options: ['Stay low beneath the smoke', 'Open all windows wide', 'Take the elevator down'],
-    answer: 0
+    q: 'During a building fire, how should you exit a smoky room?',
+    options: [
+      'Stay low beneath the smoke and use stairs',
+      'Take the elevator to the ground floor',
+      'Open all windows and wait inside',
+      'Run upright through the thickest smoke'
+    ],
+    answer: 0,
+    explain: 'Smoke rises, so cleaner air is near the floor. Never use elevators during a fire.'
   },
   {
-    q: 'What is the national emergency helpline number?',
-    options: ['112', '555', '9999'],
-    answer: 0
+    q: 'Which number is the national emergency helpline for Police, Fire, and Ambulance?',
+    options: ['112', '555', '9999', '1040'],
+    answer: 0,
+    explain: '112 is the single 24×7 national emergency helpline.'
   },
   {
     q: 'What should you do if you encounter moving floodwater?',
-    options: ['Drive slowly through it', 'Turn around and move to higher ground', 'Walk barefoot'],
-    answer: 1
+    options: [
+      'Walk barefoot through the water',
+      'Drive slowly across it',
+      'Turn around and move to higher ground',
+      'Wait inside a basement'
+    ],
+    answer: 2,
+    explain: 'Even shallow moving water can knock you down or sweep away a vehicle.'
+  },
+  {
+    q: 'What is the safest place to shelter during a strong cyclone?',
+    options: [
+      'Under a tall tree outdoors',
+      'Next to a large glass window',
+      'On an open balcony',
+      'In a windowless interior room'
+    ],
+    answer: 3,
+    explain: 'An interior room away from windows protects you from broken glass and flying debris.'
+  },
+  {
+    q: 'Which sign can warn of a possible landslide on a hillside?',
+    options: [
+      'Bright sunny skies',
+      'New cracks in the ground or tilting trees',
+      'Dry soil and calm wind',
+      'A rainbow in the distance'
+    ],
+    answer: 1,
+    explain: 'New ground cracks, tilting trees, and unusual rumbling sounds are key landslide warning signs.'
   }
 ];
 
@@ -485,6 +526,7 @@ function renderQuiz() {
 
   QUIZ_QUESTIONS.forEach((item, qIdx) => {
     const picked = quizAnswers[qIdx];
+    const hasAnswered = picked !== undefined;
     if (picked === item.answer) correct++;
 
     const card = document.createElement('div');
@@ -496,14 +538,19 @@ function renderQuiz() {
     opts.style.flexDirection = 'column';
     opts.style.gap = '6px';
 
+    const letters = ['A', 'B', 'C', 'D'];
     item.options.forEach((opt, oIdx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'btn btn-sm ' + (picked === oIdx
-        ? (oIdx === item.answer ? 'btn-primary' : 'btn-danger')
-        : 'btn-secondary');
+      let cls = 'btn-secondary';
+      if (hasAnswered) {
+        if (oIdx === item.answer) cls = 'btn-primary';
+        else if (picked === oIdx) cls = 'btn-danger';
+      }
+      btn.className = `btn btn-sm ${cls}`;
       btn.style.justifyContent = 'flex-start';
-      btn.textContent = opt;
+      btn.style.textAlign = 'left';
+      btn.textContent = `${letters[oIdx]}. ${opt}`;
       btn.addEventListener('click', () => {
         quizAnswers[qIdx] = oIdx;
         renderQuiz();
@@ -512,6 +559,16 @@ function renderQuiz() {
     });
 
     card.appendChild(opts);
+
+    if (hasAnswered) {
+      const note = document.createElement('p');
+      note.className = 'item-sub';
+      note.style.marginTop = '10px';
+      note.style.color = picked === item.answer ? 'var(--success)' : 'var(--danger)';
+      note.textContent = `${picked === item.answer ? 'Correct! ' : 'Not quite. '}${item.explain}`;
+      card.appendChild(note);
+    }
+
     container.appendChild(card);
   });
 
