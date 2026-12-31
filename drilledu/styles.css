@@ -329,6 +329,31 @@ body {
   line-height: 1.45;
 }
 
+.text-link {
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.item-btn {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.item-btn:hover {
+  border-color: var(--primary);
+}
+
+.quiz-cta-card {
+  border-left: 4px solid var(--primary);
+  margin-bottom: 14px;
+}
+
 .badge {
   background: var(--primary-soft);
   color: var(--primary);

@@ -82,37 +82,121 @@
           </p>
         </div>
 
-        <!-- Feature Cards -->
+        <!-- Disaster Management Categories -->
         <div class="section-head">
-          <h3>Core Features</h3>
-          <span class="badge">4 Modules</span>
+          <h3>Disaster Management Categories</h3>
+          <button class="text-link" data-nav="topics" type="button">View all →</button>
         </div>
-        <div class="quick-grid">
-          <button class="quick-card" data-nav="drills" type="button">
-            <span class="q-icon">📋</span>
-            <span class="q-title">Live Drills</span>
-            <span class="q-desc">Guided step-by-step response training with timer.</span>
-            <span class="q-meta" id="homeDrillsMeta">0 / 4 done</span>
+        <div class="quick-grid" style="margin-bottom: 20px;">
+          <button class="quick-card" onclick="openDrill('earthquake')" type="button">
+            <span class="q-icon">🌍</span>
+            <span class="q-title">Earthquake</span>
+            <span class="q-desc">Drop, Cover, and Hold On drills.</span>
+            <span class="q-meta">Start guide</span>
           </button>
-          <button class="quick-card" data-nav="checklist" type="button">
-            <span class="q-icon">🎒</span>
-            <span class="q-title">Go-Bag Kit</span>
-            <span class="q-desc">Track essential emergency supplies offline.</span>
-            <span class="q-meta" id="homeKitMeta">0 / 10 packed</span>
+          <button class="quick-card" onclick="openDrill('fire')" type="button">
+            <span class="q-icon">🔥</span>
+            <span class="q-title">Fire Safety</span>
+            <span class="q-desc">Smoke escape &amp; evacuation steps.</span>
+            <span class="q-meta">Start guide</span>
           </button>
-          <button class="quick-card" data-nav="contacts" type="button">
-            <span class="q-icon">📞</span>
-            <span class="q-title">Helplines</span>
-            <span class="q-desc">One-tap access to official &amp; family numbers.</span>
-            <span class="q-meta">One-tap call</span>
+          <button class="quick-card" onclick="openDrill('flood')" type="button">
+            <span class="q-icon">🌊</span>
+            <span class="q-title">Floods</span>
+            <span class="q-desc">High-ground &amp; water safety.</span>
+            <span class="q-meta">Start guide</span>
           </button>
-          <button class="quick-card danger-card" id="quickSosCard" type="button">
+          <button class="quick-card" onclick="openDrill('cyclone')" type="button">
+            <span class="q-icon">🌀</span>
+            <span class="q-title">Cyclone</span>
+            <span class="q-desc">Storm shelter &amp; securing homes.</span>
+            <span class="q-meta">Start guide</span>
+          </button>
+        </div>
+
+        <!-- Safety Information -->
+        <div class="section-head">
+          <h3>Safety Information</h3>
+          <button class="text-link" data-nav="tips" type="button">All tips →</button>
+        </div>
+        <div class="card-list" style="margin-bottom: 20px;">
+          <div class="item-card">
+            <div class="item-main">
+              <span class="item-icon">⚠️</span>
+              <div>
+                <div class="item-title">Stay Away from Hazards</div>
+                <div class="item-sub">Avoid glass windows during quakes and never use elevators in fires or earthquakes.</div>
+              </div>
+            </div>
+          </div>
+          <div class="item-card">
+            <div class="item-main">
+              <span class="item-icon">📞</span>
+              <div>
+                <div class="item-title">Emergency Helpline: 112</div>
+                <div class="item-sub">Single national emergency number for Police, Fire, and Ambulance services.</div>
+              </div>
+            </div>
+            <a class="btn btn-primary btn-sm" href="tel:112">Call</a>
+          </div>
+        </div>
+
+        <!-- Learning Materials -->
+        <div class="section-head">
+          <h3>Learning Materials</h3>
+          <button class="text-link" data-nav="search" type="button">Search →</button>
+        </div>
+        <div class="card-list" style="margin-bottom: 20px;">
+          <button class="item-card item-btn" data-nav="checklist" type="button">
+            <div class="item-main">
+              <span class="item-icon">🎒</span>
+              <div style="text-align:left;">
+                <div class="item-title">Emergency Go-Bag Guide</div>
+                <div class="item-sub">Interactive 10-item packing checklist</div>
+              </div>
+            </div>
+            <span class="badge" id="homeKitMeta">0 / 10</span>
+          </button>
+          <button class="item-card item-btn" data-nav="drills" type="button">
+            <div class="item-main">
+              <span class="item-icon">📋</span>
+              <div style="text-align:left;">
+                <div class="item-title">Step-by-Step Drill Manuals</div>
+                <div class="item-sub">Guided practice with live response timer</div>
+              </div>
+            </div>
+            <span class="badge" id="homeDrillsMeta">0 / 4</span>
+          </button>
+        </div>
+
+        <!-- Quiz Access Card -->
+        <div class="hero-card quiz-cta-card">
+          <div class="hero-top" style="margin-bottom: 6px;">
+            <div>
+              <p class="eyebrow">Test Your Knowledge</p>
+              <h3 style="font-size: 1.25rem; margin-top: 2px;">Preparedness Quiz</h3>
+            </div>
+            <span class="badge">4 Questions</span>
+          </div>
+          <p class="hero-desc" style="margin-bottom: 12px;">
+            Check how well you remember key disaster response procedures and emergency numbers.
+          </p>
+          <button class="btn btn-primary btn-block" data-nav="quiz" type="button">
+            Take the Quiz →
+          </button>
+        </div>
+
+        <!-- Quick Emergency SOS Card -->
+        <button class="quick-card danger-card btn-block" id="quickSosCard" type="button" style="flex-direction: row; align-items: center; justify-content: space-between;">
+          <div style="display:flex;align-items:center;gap:12px;">
             <span class="q-icon">🚨</span>
-            <span class="q-title">Emergency SOS</span>
-            <span class="q-desc">Instant dial panel &amp; copyable alert message.</span>
-            <span class="q-meta">Send alert</span>
-          </button>
-        </div>
+            <div>
+              <span class="q-title" style="display:block;">Emergency SOS</span>
+              <span class="q-desc">Instant dial panel &amp; copyable alert message</span>
+            </div>
+          </div>
+          <span class="q-meta" style="margin-top:0;">Open</span>
+        </button>
       </section>
 
       <!-- DRILLS VIEW -->
