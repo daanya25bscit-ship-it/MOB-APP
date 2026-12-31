@@ -1,0 +1,10 @@
+{
+  "name": "DrillEdu — Disaster Management & Preparedness",
+  "short_name": "DrillEdu",
+  "description": "Mobile-friendly disaster management application with interactive drills, safety tips, verified helplines, school safety guidance, and preparedness quizzes.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#2563eb",
+  "orientation": "portrait-primary"
+}
