@@ -223,6 +223,41 @@ async function handleApi(req, res, pathname) {
     });
   }
 
+  if (req.method === 'PUT' && pathname === '/api/profile') {
+    const session = getSession(req);
+    if (!session) return sendJson(res, 401, { error: 'Not authenticated.' });
+    try {
+      const { name, phone } = await parseBody(req);
+      const cleanName = String(name || '').trim();
+      const cleanPhone = String(phone || '').trim();
+
+      if (cleanName.length < 2) {
+        return sendJson(res, 400, { error: 'Full name must be at least 2 characters.' });
+      }
+      if (!PHONE_RE.test(cleanPhone)) {
+        return sendJson(res, 400, { error: 'Please provide a valid phone number.' });
+      }
+
+      const users = readUsers();
+      const user = users.find(u => u.id === session.userId);
+      if (!user) return sendJson(res, 404, { error: 'User not found.' });
+
+      user.name = cleanName;
+      user.phone = cleanPhone;
+      writeUsers(users);
+
+      session.name = cleanName;
+      session.phone = cleanPhone;
+      sessions.set(session.token, session);
+
+      return sendJson(res, 200, {
+        user: { id: user.id, name: user.name, email: user.email, phone: user.phone }
+      });
+    } catch (err) {
+      return sendJson(res, 400, { error: err.message || 'Invalid request.' });
+    }
+  }
+
   return sendJson(res, 404, { error: 'API route not found.' });
 }
 

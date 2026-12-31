@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>Profile — DrillEdu</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      background: var(--bg);
+    }
+    .profile-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 16px;
+      padding: 26px 22px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 2px solid #bfdbfe;
+      display: grid;
+      place-items: center;
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin: 0 auto 12px;
+    }
+    .field {
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .detail-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+    .auth-msg {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+    }
+    .auth-msg.error {
+      display: block;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+    .auth-msg.success {
+      display: block;
+      background: var(--success-soft);
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-page">
+    <div class="profile-card">
+      <div class="avatar" id="avatarInitials">👤</div>
+      <h1 style="text-align:center;font-size:1.35rem;margin-bottom:4px;" id="profileHeading">My Profile</h1>
+      <p style="text-align:center;font-size:0.86rem;color:var(--muted);margin-bottom:18px;">
+        Registered DrillEdu Account
+      </p>
+
+      <div id="profileMsg" class="auth-msg" role="alert"></div>
+
+      <!-- Not Logged In State -->
+      <div id="guestState" style="display:none;text-align:center;">
+        <p class="section-sub">You are not logged in yet. Sign in to view and edit your profile.</p>
+        <div class="btn-row">
+          <a href="login.html" class="btn btn-primary btn-block">Login</a>
+          <a href="register.html" class="btn btn-secondary btn-block">Register</a>
+        </div>
+      </div>
+
+      <!-- Logged In View Mode -->
+      <div id="viewState" style="display:none;">
+        <div class="field">
+          <label>Full Name</label>
+          <div class="detail-box" id="displayName">—</div>
+        </div>
+        <div class="field">
+          <label>Email Address</label>
+          <div class="detail-box" id="displayEmail">—</div>
+        </div>
+        <div class="field">
+          <label>Phone Number</label>
+          <div class="detail-box" id="displayPhone">—</div>
+        </div>
+        <div class="btn-row">
+          <button id="editBtn" class="btn btn-primary btn-block" type="button">Edit Profile</button>
+          <button id="logoutBtn" class="btn btn-danger btn-block" type="button">Logout</button>
+        </div>
+      </div>
+
+      <!-- Edit Mode -->
+      <form id="editForm" style="display:none;" novalidate>
+        <div class="field">
+          <label for="editName">Full Name</label>
+          <input id="editName" type="text" required />
+        </div>
+        <div class="field">
+          <label for="editEmail">Email Address (read-only)</label>
+          <input id="editEmail" type="email" disabled style="background:var(--bg);color:var(--muted);" />
+        </div>
+        <div class="field">
+          <label for="editPhone">Phone Number</label>
+          <input id="editPhone" type="tel" required />
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-block" type="submit">Save Changes</button>
+          <button id="cancelEditBtn" class="btn btn-secondary btn-block" type="button">Cancel</button>
+        </div>
+      </form>
+
+      <div style="text-align:center;margin-top:18px;">
+        <a href="index.html" class="text-link" style="text-decoration:none;">← Back to Home</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const msg = document.getElementById('profileMsg');
+    const guestState = document.getElementById('guestState');
+    const viewState = document.getElementById('viewState');
+    const editForm = document.getElementById('editForm');
+    let currentUser = null;
+
+    function showMsg(text, type) {
+      msg.textContent = text;
+      msg.className = `auth-msg ${type}`;
+    }
+
+    function renderUser(user) {
+      currentUser = user;
+      const initials = (user.name || 'U').split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+      document.getElementById('avatarInitials').textContent = initials;
+      document.getElementById('profileHeading').textContent = user.name;
+      document.getElementById('displayName').textContent = user.name;
+      document.getElementById('displayEmail').textContent = user.email;
+      document.getElementById('displayPhone').textContent = user.phone || 'Not provided';
+      guestState.style.display = 'none';
+      editForm.style.display = 'none';
+      viewState.style.display = 'block';
+    }
+
+    async function loadProfile() {
+      try {
+        const res = await fetch('/api/me');
+        if (!res.ok) {
+          guestState.style.display = 'block';
+          return;
+        }
+        const data = await res.json();
+        renderUser(data.user);
+      } catch {
+        guestState.style.display = 'block';
+        showMsg('Start the backend server (node drilledu/server.js) to load your profile.', 'error');
+      }
+    }
+
+    document.getElementById('editBtn').addEventListener('click', () => {
+      if (!currentUser) return;
+      document.getElementById('editName').value = currentUser.name;
+      document.getElementById('editEmail').value = currentUser.email;
+      document.getElementById('editPhone').value = currentUser.phone || '';
+      viewState.style.display = 'none';
+      editForm.style.display = 'block';
+      msg.style.display = 'none';
+    });
+
+    document.getElementById('cancelEditBtn').addEventListener('click', () => {
+      editForm.style.display = 'none';
+      viewState.style.display = 'block';
+    });
+
+    editForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('editName').value.trim();
+      const phone = document.getElementById('editPhone').value.trim();
+
+      try {
+        const res = await fetch('/api/profile', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, phone })
+        });
+        const data = await res.json();
+        if (!res.ok) return showMsg(data.error || 'Could not update profile.', 'error');
+        renderUser(data.user);
+        showMsg('Profile updated successfully.', 'success');
+      } catch {
+        showMsg('Could not reach the server.', 'error');
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      try {
+        await fetch('/api/logout', { method: 'POST' });
+      } catch {}
+      window.location.href = 'login.html';
+    });
+
+    loadProfile();
+  </script>
+</body>
+</html>
