@@ -178,7 +178,9 @@
       try {
         const res = await fetch('/api/me');
         if (!res.ok) {
+          showMsg('Please log in to view your profile. Redirecting...', 'error');
           guestState.style.display = 'block';
+          setTimeout(() => { window.location.href = 'login.html'; }, 1200);
           return;
         }
         const data = await res.json();

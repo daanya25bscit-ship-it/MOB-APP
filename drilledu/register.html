@@ -154,9 +154,9 @@
       const password = document.getElementById('passwordInput').value;
       const confirmPassword = document.getElementById('confirmPassword').value;
 
-      if (!name) return showMsg('Please enter your full name.', 'error');
-      if (!email || !email.includes('@')) return showMsg('Please enter a valid email address.', 'error');
-      if (phone.length < 7) return showMsg('Please enter a valid phone number.', 'error');
+      if (!name || name.length < 2) return showMsg('Full name must be at least 2 characters.', 'error');
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showMsg('Please enter a valid email address.', 'error');
+      if (!/^[+\d][\d\s\-()]{6,19}$/.test(phone)) return showMsg('Please enter a valid phone number.', 'error');
       if (password.length < 6) return showMsg('Password must be at least 6 characters long.', 'error');
       if (password !== confirmPassword) return showMsg('Passwords do not match.', 'error');
 
