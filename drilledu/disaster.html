@@ -26,32 +26,30 @@
       <!-- Category Switcher -->
       <div id="categoryTabs" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:14px;"></div>
 
-      <!-- Hero Summary -->
+      <!-- Simple Explanation -->
       <div class="welcome-hero">
         <span class="hero-badge" id="topicBadge">Disaster Guide</span>
         <h2 class="welcome-title" id="topicTitle">Disaster Name</h2>
         <p class="welcome-sub" id="topicOverview" style="margin-bottom:0;"></p>
       </div>
 
-      <!-- Warning Signs -->
-      <div class="hero-card" style="margin-bottom:14px;">
-        <h3 style="margin-bottom:10px;">⚠️ Warning Signs</h3>
-        <ul id="warningList" style="padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:0.9rem;color:var(--muted);"></ul>
-      </div>
-
-      <!-- Before / During / After -->
+      <!-- Causes, Effects/Response Efforts, Prevention, Preparedness -->
       <div class="card-list" style="margin-bottom:16px;">
         <div class="runner-card">
-          <h3 style="margin-bottom:8px;color:var(--primary);">1. Before</h3>
-          <ul id="beforeList" style="padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:0.9rem;"></ul>
+          <h3 style="margin-bottom:8px;color:var(--primary);">🔍 Causes</h3>
+          <ul id="causesList" style="padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:0.9rem;"></ul>
         </div>
         <div class="runner-card">
-          <h3 style="margin-bottom:8px;color:var(--danger);">2. During</h3>
-          <ul id="duringList" style="padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:0.9rem;"></ul>
+          <h3 style="margin-bottom:8px;color:var(--danger);">⚡ Effects &amp; Response Efforts</h3>
+          <ul id="effectsList" style="padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:0.9rem;"></ul>
         </div>
         <div class="runner-card">
-          <h3 style="margin-bottom:8px;color:var(--success);">3. After</h3>
-          <ul id="afterList" style="padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:0.9rem;"></ul>
+          <h3 style="margin-bottom:8px;color:var(--success);">🛡️ Prevention Methods</h3>
+          <ul id="preventionList" style="padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:0.9rem;"></ul>
+        </div>
+        <div class="runner-card">
+          <h3 style="margin-bottom:8px;color:var(--primary);">🎒 Preparedness Information</h3>
+          <ul id="preparednessList" style="padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:0.9rem;"></ul>
         </div>
       </div>
 
@@ -77,130 +75,130 @@
         name: 'Flood',
         icon: '🌊',
         badge: 'Hydro-Meteorological Disaster',
-        overview: 'Floods occur when water overflows onto normally dry land due to heavy rainfall, river overflow, or dam release. Quick evacuation to higher ground saves lives.',
-        warnings: [
-          'Continuous heavy rainfall for several hours or days.',
-          'Rapidly rising water levels in rivers, streams, or drains.',
-          'Official flood watches or warnings from weather authorities.'
+        overview: 'A flood happens when water overflows onto normally dry land. It can rise slowly over days or rush suddenly as a flash flood.',
+        causes: [
+          'Heavy or continuous rainfall exceeding drainage capacity.',
+          'Overflowing rivers, lakes, or sudden dam water releases.',
+          'Coastal storm surges and rapid snowmelt.'
         ],
-        before: [
-          'Identify higher ground and safe evacuation routes near your home.',
-          'Store important documents, medicines, and valuables in waterproof bags.',
-          'Keep an emergency go-bag ready with drinking water and flashlights.'
+        effects: [
+          'Damage to homes, roads, crops, and power supplies.',
+          'Risk of waterborne diseases and contaminated drinking water.',
+          'Response efforts focus on rescue boats, shelters, and clean water distribution.'
         ],
-        during: [
-          'Move immediately to higher ground or an upper floor.',
-          'Never walk, swim, or drive through moving floodwater.',
-          'Turn off electricity at the main breaker if it is safe to do so.'
+        prevention: [
+          'Keep drains and waterways free of garbage and blockages.',
+          'Avoid building homes in low-lying floodplains.',
+          'Plant trees and protect wetlands that absorb excess rainwater.'
         ],
-        after: [
-          'Wait for official notice before returning home.',
-          'Avoid standing water as it may be contaminated or hide live wires.',
-          'Boil drinking water and discard food exposed to floodwater.'
+        preparedness: [
+          'Know your nearest high ground and safe evacuation route.',
+          'Keep an emergency go-bag with water, food, flashlight, and medicines.',
+          'Store important documents in waterproof bags and monitor weather alerts.'
         ]
       },
       earthquake: {
         name: 'Earthquake',
         icon: '🌍',
         badge: 'Geological Disaster',
-        overview: 'Earthquakes are sudden shaking of the ground caused by shifting tectonic plates. Most injuries occur from falling objects and collapsing structures.',
-        warnings: [
-          'Earthquakes usually strike without advance warning.',
-          'Minor tremors or foreshocks can sometimes precede a stronger quake.',
-          'Sudden rattling of windows, hanging fixtures, or rumbling sound.'
+        overview: 'An earthquake is the sudden shaking of the ground caused by shifting rocks beneath the Earth’s surface. It strikes without warning.',
+        causes: [
+          'Movement of tectonic plates along underground fault lines.',
+          'Volcanic activity releasing pressure beneath the crust.',
+          'Rarely, human activities like large mining collapses.'
         ],
-        before: [
-          'Secure heavy shelves, TVs, and cabinets to walls.',
-          'Identify safe cover spots under sturdy desks or interior walls.',
-          'Practice Drop, Cover, and Hold On regularly with family.'
+        effects: [
+          'Cracked or collapsed buildings, bridges, and roads.',
+          'Broken gas lines, power outages, and possible fires or landslides.',
+          'Response efforts include search and rescue, first aid, and shelter setup.'
         ],
-        during: [
-          'DROP to your hands and knees immediately.',
-          'Take COVER under a sturdy table and protect your head and neck.',
-          'HOLD ON until the shaking stops; stay away from glass and elevators.'
+        prevention: [
+          'Use earthquake-resistant building codes and designs.',
+          'Secure heavy furniture, water heaters, and shelves to walls.',
+          'Inspect and retrofit older buildings in high-risk zones.'
         ],
-        after: [
-          'Check yourself and others for injuries and provide basic first aid.',
-          'Expect aftershocks and evacuate damaged buildings via stairs.',
-          'Check for gas leaks and do not light matches if you smell gas.'
+        preparedness: [
+          'Practice Drop, Cover, and Hold On regularly.',
+          'Identify safe spots under sturdy tables away from windows.',
+          'Keep shoes, a flashlight, whistle, and first-aid kit close at hand.'
         ]
       },
       fire: {
         name: 'Fire',
         icon: '🔥',
         badge: 'Structural & Wildfire Hazard',
-        overview: 'Fires spread rapidly and produce toxic smoke, which is often more dangerous than the flames. Early detection and clear exit routes are critical.',
-        warnings: [
-          'Smoke alarms sounding or smell of burning plastic/wood.',
-          'Visible haze, sparks, or warm doors and walls.',
-          'Flickering lights or burning odor near electrical outlets.'
+        overview: 'A fire is rapid burning that spreads heat, flames, and dangerous smoke. Smoke is often the greatest threat during building fires.',
+        causes: [
+          'Faulty electrical wiring, overloaded sockets, or short circuits.',
+          'Unattended cooking, candles, or gas leaks.',
+          'Dry weather, lightning, or careless sparks in forests.'
         ],
-        before: [
-          'Install working smoke detectors on every floor and test them monthly.',
-          'Keep a fire extinguisher accessible and learn the PASS method.',
-          'Plan and practice at least two escape routes from every room.'
+        effects: [
+          'Severe burns, smoke inhalation injuries, and property destruction.',
+          'Toxic air quality and displacement of families.',
+          'Response efforts involve firefighting teams, evacuation, and burn care.'
         ],
-        during: [
-          'Alert everyone nearby and pull the nearest fire alarm.',
-          'Stay low beneath the smoke and cover your nose and mouth.',
-          'Use stairs only—never use elevators—and go to the assembly point.'
+        prevention: [
+          'Check electrical cords and avoid overloading power strips.',
+          'Never leave cooking stoves or open flames unattended.',
+          'Install smoke detectors and keep fire extinguishers accessible.'
         ],
-        after: [
-          'Do not re-enter the building until firefighters declare it safe.',
-          'Seek medical attention for burns or smoke inhalation.',
-          'Document damage safely once authorities grant access.'
+        preparedness: [
+          'Plan at least two escape routes from every room.',
+          'Practice crawling low beneath smoke to exit quickly.',
+          'Agree on an outdoor meeting point and know emergency number 101.'
         ]
       },
       cyclone: {
         name: 'Cyclone',
         icon: '🌀',
         badge: 'Severe Weather Disaster',
-        overview: 'Cyclones are intense rotating storms bringing destructive winds, heavy rain, and coastal storm surges. Staying sheltered indoors is the safest response.',
-        warnings: [
-          'Official cyclone watch or red alert from meteorological departments.',
-          'Rapidly dropping barometric pressure and darkening skies.',
-          'Increasing wind gusts and rough sea conditions near coasts.'
+        overview: 'A cyclone is a powerful rotating storm system with very strong winds, heavy rain, and high coastal waves.',
+        causes: [
+          'Warm ocean water heating the air above it to form low-pressure systems.',
+          'Moist air rising rapidly and spinning due to Earth’s rotation.',
+          'Favorable wind patterns that allow the storm to strengthen over water.'
         ],
-        before: [
-          'Trim weak tree branches and secure loose outdoor objects.',
-          'Charge phones and power banks and store extra drinking water.',
-          'Lock all doors and windows and reinforce glass if possible.'
+        effects: [
+          'Uprooted trees, damaged roofs, power blackouts, and coastal flooding.',
+          'Disrupted transport, communication, and fishing livelihoods.',
+          'Response efforts include early evacuation, cyclone shelters, and relief kits.'
         ],
-        during: [
-          'Stay indoors in a windowless interior room on the lowest safe floor.',
-          'Disconnect non-essential electrical appliances.',
-          'Do not go outside during the calm "eye" of the storm.'
+        prevention: [
+          'Protect coastal mangroves and natural windbreaks.',
+          'Build storm-resistant roofs and secure drainage systems.',
+          'Trim weak tree branches before cyclone season begins.'
         ],
-        after: [
-          'Stay indoors until officials confirm the storm has passed.',
-          'Stay clear of downed power lines, flooded roads, and damaged trees.',
-          'Help neighbors and report emergencies to local authorities.'
+        preparedness: [
+          'Lock doors and windows and move to a windowless interior room.',
+          'Charge phones and power banks and store 3 days of drinking water.',
+          'Follow official evacuation orders and stay indoors until all-clear is given.'
         ]
       },
       landslide: {
         name: 'Landslide',
         icon: '⛰️',
         badge: 'Geological Disaster',
-        overview: 'Landslides occur when rock, earth, or debris move rapidly down a slope, often triggered by heavy rain, earthquakes, or unstable soil.',
-        warnings: [
-          'New cracks appearing in hillsides, roads, walls, or foundations.',
-          'Tilting trees, utility poles, or fences on slopes.',
-          'Unusual rumbling sounds, falling rocks, or muddy streams.'
+        overview: 'A landslide happens when rocks, soil, or debris slide rapidly down a hillside or slope.',
+        causes: [
+          'Heavy rainfall soaking and weakening soil on steep slopes.',
+          'Earthquakes shaking loose rocks and unstable earth.',
+          'Deforestation and unsafe cutting of hills for roads or buildings.'
         ],
-        before: [
-          'Avoid building near steep slopes or known landslide paths.',
-          'Learn local evacuation routes and hillside warning signs.',
-          'Keep drainage channels around your home clear of debris.'
+        effects: [
+          'Buried roads, damaged homes, and blocked rivers or streams.',
+          'Injuries and isolation of hilly communities.',
+          'Response efforts focus on road clearing, rescue, and relocation.'
         ],
-        during: [
-          'Evacuate immediately if you suspect a landslide is imminent.',
-          'Move away from the path of the slide toward stable, higher ground.',
-          'If escape is impossible, curl into a tight ball and protect your head.'
+        prevention: [
+          'Avoid cutting trees and vegetation on steep hillsides.',
+          'Build proper drainage channels and retaining walls on slopes.',
+          'Restrict construction in known landslide-prone areas.'
         ],
-        after: [
-          'Stay away from the slide area as secondary slides may occur.',
-          'Watch for broken power lines, gas leaks, and damaged roadways.',
-          'Report blocked roads or injured people to emergency services.'
+        preparedness: [
+          'Watch for warning signs like new ground cracks or tilting trees.',
+          'Plan quick evacuation routes away from the path of slopes.',
+          'Follow local landslide alerts and move to stable ground early.'
         ]
       }
     };
@@ -233,10 +231,10 @@
       });
     }
 
-    fillList('warningList', data.warnings);
-    fillList('beforeList', data.before);
-    fillList('duringList', data.during);
-    fillList('afterList', data.after);
+    fillList('causesList', data.causes);
+    fillList('effectsList', data.effects);
+    fillList('preventionList', data.prevention);
+    fillList('preparednessList', data.preparedness);
   </script>
 </body>
 </html>
