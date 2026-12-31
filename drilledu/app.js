@@ -523,11 +523,35 @@ function renderQuiz() {
   if (!container) return;
   container.innerHTML = '';
   let correct = 0;
+  const answeredCount = Object.keys(quizAnswers).length;
+  const isComplete = answeredCount === QUIZ_QUESTIONS.length;
 
+  QUIZ_QUESTIONS.forEach((item, qIdx) => {
+    if (quizAnswers[qIdx] === item.answer) correct++;
+  });
+
+  if (isComplete) {
+    const pct = Math.round((correct / QUIZ_QUESTIONS.length) * 100);
+    const summary = document.createElement('div');
+    summary.className = 'hero-card';
+    summary.style.borderLeft = `4px solid ${pct >= 70 ? 'var(--success)' : 'var(--primary)'}`;
+    summary.innerHTML = `
+      <div class="hero-top" style="margin-bottom:6px;">
+        <div>
+          <p class="eyebrow">Quiz Complete</p>
+          <h3 style="font-size:1.35rem;">Score: ${correct} / ${QUIZ_QUESTIONS.length} (${pct}%)</h3>
+        </div>
+        <span class="badge">${pct >= 80 ? 'Excellent' : pct >= 50 ? 'Good Job' : 'Keep Practicing'}</span>
+      </div>
+      <p class="item-sub">Review the correct answers and simple explanations below.</p>
+    `;
+    container.appendChild(summary);
+  }
+
+  const letters = ['A', 'B', 'C', 'D'];
   QUIZ_QUESTIONS.forEach((item, qIdx) => {
     const picked = quizAnswers[qIdx];
     const hasAnswered = picked !== undefined;
-    if (picked === item.answer) correct++;
 
     const card = document.createElement('div');
     card.className = 'runner-card';
@@ -538,12 +562,11 @@ function renderQuiz() {
     opts.style.flexDirection = 'column';
     opts.style.gap = '6px';
 
-    const letters = ['A', 'B', 'C', 'D'];
     item.options.forEach((opt, oIdx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       let cls = 'btn-secondary';
-      if (hasAnswered) {
+      if (isComplete || hasAnswered) {
         if (oIdx === item.answer) cls = 'btn-primary';
         else if (picked === oIdx) cls = 'btn-danger';
       }
@@ -560,12 +583,16 @@ function renderQuiz() {
 
     card.appendChild(opts);
 
-    if (hasAnswered) {
-      const note = document.createElement('p');
-      note.className = 'item-sub';
+    if (isComplete || hasAnswered) {
+      const note = document.createElement('div');
       note.style.marginTop = '10px';
-      note.style.color = picked === item.answer ? 'var(--success)' : 'var(--danger)';
-      note.textContent = `${picked === item.answer ? 'Correct! ' : 'Not quite. '}${item.explain}`;
+      note.style.fontSize = '0.84rem';
+      note.innerHTML = `
+        <div style="font-weight:600;color:${picked === item.answer ? 'var(--success)' : 'var(--danger)'};margin-bottom:2px;">
+          ${picked === item.answer ? '✓ Correct' : `✗ Correct Answer: ${letters[item.answer]}. ${item.options[item.answer]}`}
+        </div>
+        <div style="color:var(--muted);">${item.explain}</div>
+      `;
       card.appendChild(note);
     }
 
