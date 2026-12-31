@@ -7,9 +7,32 @@ const PORT = process.env.PORT || 3000;
 const ROOT_DIR = __dirname;
 const DATA_DIR = path.join(ROOT_DIR, 'data');
 const USERS_FILE = path.join(DATA_DIR, 'users.json');
+const DISASTERS_FILE = path.join(DATA_DIR, 'disasters.json');
+const QUIZ_FILE = path.join(DATA_DIR, 'quiz.json');
+
+const DEFAULT_DISASTERS = [
+  { id: 'flood', name: 'Flood', icon: '🌊', overview: 'Water overflowing onto normally dry land due to heavy rainfall, rivers, or dam releases.', prevention: 'Keep drains clear, avoid building in floodplains, and protect wetlands.' },
+  { id: 'earthquake', name: 'Earthquake', icon: '🌍', overview: 'Sudden shaking of the ground caused by shifting tectonic plates. Drop, Cover, and Hold On.', prevention: 'Use earthquake-resistant buildings and secure heavy furniture to walls.' },
+  { id: 'fire', name: 'Fire', icon: '🔥', overview: 'Rapid burning spreading heat, flames, and toxic smoke. Stay low and use stairs only.', prevention: 'Check electrical cords, install smoke detectors, and keep fire extinguishers ready.' },
+  { id: 'cyclone', name: 'Cyclone', icon: '🌀', overview: 'Powerful rotating storm bringing strong winds, heavy rain, and coastal storm surges.', prevention: 'Protect coastal mangroves, secure roofs, and trim weak tree branches.' },
+  { id: 'landslide', name: 'Landslide', icon: '⛰️', overview: 'Rapid movement of rock, soil, or debris down a steep slope or hillside.', prevention: 'Avoid deforestation on slopes, build retaining walls and drainage channels.' }
+];
+
+const DEFAULT_QUIZ = [
+  { id: 1, q: 'What should you do first during an earthquake?', options: ['Run to the nearest elevator', 'Drop, Cover, and Hold On', 'Stand beside a glass window', 'Climb onto the roof immediately'], answer: 1, explain: 'Drop, take cover under a sturdy table, and hold on until shaking stops.' },
+  { id: 2, q: 'During a building fire, how should you exit a smoky room?', options: ['Stay low beneath the smoke and use stairs', 'Take the elevator to the ground floor', 'Open all windows and wait inside', 'Run upright through the thickest smoke'], answer: 0, explain: 'Smoke rises, so cleaner air is near the floor. Never use elevators during a fire.' },
+  { id: 3, q: 'Which number is the national emergency helpline?', options: ['112', '555', '9999', '1040'], answer: 0, explain: '112 is the single 24x7 national emergency helpline.' },
+  { id: 4, q: 'What should you do if you encounter moving floodwater?', options: ['Walk barefoot through it', 'Drive slowly across it', 'Turn around and move to higher ground', 'Wait inside a basement'], answer: 2, explain: 'Even shallow moving water can knock you down or sweep away a vehicle.' }
+];
 
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 if (!fs.existsSync(USERS_FILE)) fs.writeFileSync(USERS_FILE, '[]', 'utf8');
+if (!fs.existsSync(DISASTERS_FILE)) fs.writeFileSync(DISASTERS_FILE, JSON.stringify(DEFAULT_DISASTERS, null, 2), 'utf8');
+if (!fs.existsSync(QUIZ_FILE)) fs.writeFileSync(QUIZ_FILE, JSON.stringify(DEFAULT_QUIZ, null, 2), 'utf8');
+
+function readJsonFile(filePath, fallback) {
+  try { return JSON.parse(fs.readFileSync(filePath, 'utf8')); } catch { return fallback; }
+}
 
 // In-memory session store: token -> { userId, email, name, expiresAt }
 const sessions = new Map();
@@ -256,6 +279,53 @@ async function handleApi(req, res, pathname) {
     } catch (err) {
       return sendJson(res, 400, { error: err.message || 'Invalid request.' });
     }
+  }
+
+  if (req.method === 'GET' && pathname === '/api/disasters') {
+    return sendJson(res, 200, { disasters: readJsonFile(DISASTERS_FILE, DEFAULT_DISASTERS) });
+  }
+
+  if (req.method === 'GET' && pathname.startsWith('/api/disasters/')) {
+    const id = pathname.split('/').pop();
+    const item = readJsonFile(DISASTERS_FILE, DEFAULT_DISASTERS).find(d => d.id === id);
+    if (!item) return sendJson(res, 404, { error: 'Disaster topic not found.' });
+    return sendJson(res, 200, { disaster: item });
+  }
+
+  if (req.method === 'GET' && pathname === '/api/quiz') {
+    const questions = readJsonFile(QUIZ_FILE, DEFAULT_QUIZ).map(({ answer, explain, ...pub }) => pub);
+    return sendJson(res, 200, { questions });
+  }
+
+  if (req.method === 'POST' && pathname === '/api/quiz/submit') {
+    try {
+      const { answers } = await parseBody(req);
+      const questions = readJsonFile(QUIZ_FILE, DEFAULT_QUIZ);
+      let score = 0;
+      const results = questions.map(item => {
+        const picked = answers ? answers[item.id] : undefined;
+        const correct = picked === item.answer;
+        if (correct) score++;
+        return { id: item.id, picked, correctAnswer: item.answer, correct, explain: item.explain };
+      });
+      return sendJson(res, 200, { score, total: questions.length, results });
+    } catch (err) {
+      return sendJson(res, 400, { error: err.message || 'Invalid submission.' });
+    }
+  }
+
+  if (req.method === 'GET' && pathname === '/api/search') {
+    const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    const q = (urlObj.searchParams.get('q') || '').trim().toLowerCase();
+    const disasters = readJsonFile(DISASTERS_FILE, DEFAULT_DISASTERS);
+    const matches = q
+      ? disasters.filter(d =>
+          d.name.toLowerCase().includes(q) ||
+          d.overview.toLowerCase().includes(q) ||
+          d.prevention.toLowerCase().includes(q)
+        )
+      : disasters;
+    return sendJson(res, 200, { query: q, count: matches.length, results: matches });
   }
 
   return sendJson(res, 404, { error: 'API route not found.' });
