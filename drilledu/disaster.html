@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>Disaster Guide — DrillEdu</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🛡️</div>
+        <div>
+          <h1>DrillEdu</h1>
+          <p class="brand-sub">Disaster Information Guide</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="index.html" class="btn btn-secondary btn-sm">← Dashboard</a>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- Category Switcher -->
+      <div id="categoryTabs" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:14px;"></div>
+
+      <!-- Hero Summary -->
+      <div class="welcome-hero">
+        <span class="hero-badge" id="topicBadge">Disaster Guide</span>
+        <h2 class="welcome-title" id="topicTitle">Disaster Name</h2>
+        <p class="welcome-sub" id="topicOverview" style="margin-bottom:0;"></p>
+      </div>
+
+      <!-- Warning Signs -->
+      <div class="hero-card" style="margin-bottom:14px;">
+        <h3 style="margin-bottom:10px;">⚠️ Warning Signs</h3>
+        <ul id="warningList" style="padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:0.9rem;color:var(--muted);"></ul>
+      </div>
+
+      <!-- Before / During / After -->
+      <div class="card-list" style="margin-bottom:16px;">
+        <div class="runner-card">
+          <h3 style="margin-bottom:8px;color:var(--primary);">1. Before</h3>
+          <ul id="beforeList" style="padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:0.9rem;"></ul>
+        </div>
+        <div class="runner-card">
+          <h3 style="margin-bottom:8px;color:var(--danger);">2. During</h3>
+          <ul id="duringList" style="padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:0.9rem;"></ul>
+        </div>
+        <div class="runner-card">
+          <h3 style="margin-bottom:8px;color:var(--success);">3. After</h3>
+          <ul id="afterList" style="padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:0.9rem;"></ul>
+        </div>
+      </div>
+
+      <!-- Emergency Action -->
+      <div class="hero-card" style="border-left:4px solid var(--danger);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div>
+            <h3 style="margin-bottom:4px;">Need Immediate Help?</h3>
+            <p class="item-sub">Call the National Emergency Helpline or Disaster Management.</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <a href="tel:112" class="btn btn-danger btn-sm">Call 112</a>
+            <a href="tel:1078" class="btn btn-secondary btn-sm">Call 1078</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const DISASTERS = {
+      flood: {
+        name: 'Flood',
+        icon: '🌊',
+        badge: 'Hydro-Meteorological Disaster',
+        overview: 'Floods occur when water overflows onto normally dry land due to heavy rainfall, river overflow, or dam release. Quick evacuation to higher ground saves lives.',
+        warnings: [
+          'Continuous heavy rainfall for several hours or days.',
+          'Rapidly rising water levels in rivers, streams, or drains.',
+          'Official flood watches or warnings from weather authorities.'
+        ],
+        before: [
+          'Identify higher ground and safe evacuation routes near your home.',
+          'Store important documents, medicines, and valuables in waterproof bags.',
+          'Keep an emergency go-bag ready with drinking water and flashlights.'
+        ],
+        during: [
+          'Move immediately to higher ground or an upper floor.',
+          'Never walk, swim, or drive through moving floodwater.',
+          'Turn off electricity at the main breaker if it is safe to do so.'
+        ],
+        after: [
+          'Wait for official notice before returning home.',
+          'Avoid standing water as it may be contaminated or hide live wires.',
+          'Boil drinking water and discard food exposed to floodwater.'
+        ]
+      },
+      earthquake: {
+        name: 'Earthquake',
+        icon: '🌍',
+        badge: 'Geological Disaster',
+        overview: 'Earthquakes are sudden shaking of the ground caused by shifting tectonic plates. Most injuries occur from falling objects and collapsing structures.',
+        warnings: [
+          'Earthquakes usually strike without advance warning.',
+          'Minor tremors or foreshocks can sometimes precede a stronger quake.',
+          'Sudden rattling of windows, hanging fixtures, or rumbling sound.'
+        ],
+        before: [
+          'Secure heavy shelves, TVs, and cabinets to walls.',
+          'Identify safe cover spots under sturdy desks or interior walls.',
+          'Practice Drop, Cover, and Hold On regularly with family.'
+        ],
+        during: [
+          'DROP to your hands and knees immediately.',
+          'Take COVER under a sturdy table and protect your head and neck.',
+          'HOLD ON until the shaking stops; stay away from glass and elevators.'
+        ],
+        after: [
+          'Check yourself and others for injuries and provide basic first aid.',
+          'Expect aftershocks and evacuate damaged buildings via stairs.',
+          'Check for gas leaks and do not light matches if you smell gas.'
+        ]
+      },
+      fire: {
+        name: 'Fire',
+        icon: '🔥',
+        badge: 'Structural & Wildfire Hazard',
+        overview: 'Fires spread rapidly and produce toxic smoke, which is often more dangerous than the flames. Early detection and clear exit routes are critical.',
+        warnings: [
+          'Smoke alarms sounding or smell of burning plastic/wood.',
+          'Visible haze, sparks, or warm doors and walls.',
+          'Flickering lights or burning odor near electrical outlets.'
+        ],
+        before: [
+          'Install working smoke detectors on every floor and test them monthly.',
+          'Keep a fire extinguisher accessible and learn the PASS method.',
+          'Plan and practice at least two escape routes from every room.'
+        ],
+        during: [
+          'Alert everyone nearby and pull the nearest fire alarm.',
+          'Stay low beneath the smoke and cover your nose and mouth.',
+          'Use stairs only—never use elevators—and go to the assembly point.'
+        ],
+        after: [
+          'Do not re-enter the building until firefighters declare it safe.',
+          'Seek medical attention for burns or smoke inhalation.',
+          'Document damage safely once authorities grant access.'
+        ]
+      },
+      cyclone: {
+        name: 'Cyclone',
+        icon: '🌀',
+        badge: 'Severe Weather Disaster',
+        overview: 'Cyclones are intense rotating storms bringing destructive winds, heavy rain, and coastal storm surges. Staying sheltered indoors is the safest response.',
+        warnings: [
+          'Official cyclone watch or red alert from meteorological departments.',
+          'Rapidly dropping barometric pressure and darkening skies.',
+          'Increasing wind gusts and rough sea conditions near coasts.'
+        ],
+        before: [
+          'Trim weak tree branches and secure loose outdoor objects.',
+          'Charge phones and power banks and store extra drinking water.',
+          'Lock all doors and windows and reinforce glass if possible.'
+        ],
+        during: [
+          'Stay indoors in a windowless interior room on the lowest safe floor.',
+          'Disconnect non-essential electrical appliances.',
+          'Do not go outside during the calm "eye" of the storm.'
+        ],
+        after: [
+          'Stay indoors until officials confirm the storm has passed.',
+          'Stay clear of downed power lines, flooded roads, and damaged trees.',
+          'Help neighbors and report emergencies to local authorities.'
+        ]
+      },
+      landslide: {
+        name: 'Landslide',
+        icon: '⛰️',
+        badge: 'Geological Disaster',
+        overview: 'Landslides occur when rock, earth, or debris move rapidly down a slope, often triggered by heavy rain, earthquakes, or unstable soil.',
+        warnings: [
+          'New cracks appearing in hillsides, roads, walls, or foundations.',
+          'Tilting trees, utility poles, or fences on slopes.',
+          'Unusual rumbling sounds, falling rocks, or muddy streams.'
+        ],
+        before: [
+          'Avoid building near steep slopes or known landslide paths.',
+          'Learn local evacuation routes and hillside warning signs.',
+          'Keep drainage channels around your home clear of debris.'
+        ],
+        during: [
+          'Evacuate immediately if you suspect a landslide is imminent.',
+          'Move away from the path of the slide toward stable, higher ground.',
+          'If escape is impossible, curl into a tight ball and protect your head.'
+        ],
+        after: [
+          'Stay away from the slide area as secondary slides may occur.',
+          'Watch for broken power lines, gas leaks, and damaged roadways.',
+          'Report blocked roads or injured people to emergency services.'
+        ]
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const key = DISASTERS[params.get('topic')] ? params.get('topic') : 'flood';
+    const data = DISASTERS[key];
+
+    const tabs = document.getElementById('categoryTabs');
+    Object.entries(DISASTERS).forEach(([id, item]) => {
+      const a = document.createElement('a');
+      a.href = `disaster.html?topic=${id}`;
+      a.className = `btn btn-sm ${id === key ? 'btn-primary' : 'btn-secondary'}`;
+      a.style.whiteSpace = 'nowrap';
+      a.textContent = `${item.icon} ${item.name}`;
+      tabs.appendChild(a);
+    });
+
+    document.title = `${data.name} Guide — DrillEdu`;
+    document.getElementById('topicBadge').textContent = data.badge;
+    document.getElementById('topicTitle').textContent = `${data.icon} ${data.name}`;
+    document.getElementById('topicOverview').textContent = data.overview;
+
+    function fillList(id, items) {
+      const el = document.getElementById(id);
+      items.forEach(text => {
+        const li = document.createElement('li');
+        li.textContent = text;
+        el.appendChild(li);
+      });
+    }
+
+    fillList('warningList', data.warnings);
+    fillList('beforeList', data.before);
+    fillList('duringList', data.during);
+    fillList('afterList', data.after);
+  </script>
+</body>
+</html>
