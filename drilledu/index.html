@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>DrillEdu — Disaster Management &amp; Preparedness</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🛡️</div>
+        <div>
+          <h1>DrillEdu</h1>
+          <p class="brand-sub">Disaster Preparedness</p>
+        </div>
+      </div>
+      <button id="sosHeaderBtn" class="sos-pill" type="button" aria-label="Open SOS Emergency Panel">
+        SOS
+      </button>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="app-main" id="appMain">
+      <!-- HOME VIEW -->
+      <section id="view-home" class="view active" aria-label="Dashboard">
+        <div class="alert-banner">
+          <span class="alert-dot"></span>
+          <div>
+            <strong>All Clear</strong>
+            <span>No active warnings in your area. Stay prepared.</span>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <div class="hero-top">
+            <div>
+              <p class="eyebrow">Readiness Score</p>
+              <h2 id="readinessScore">0%</h2>
+            </div>
+            <div class="score-ring" id="scoreRing">
+              <span id="scoreText">0%</span>
+            </div>
+          </div>
+          <p class="hero-desc" id="readinessTip">
+            Complete a drill and pack your emergency kit to boost your score.
+          </p>
+          <button class="btn btn-primary btn-block" id="startQuickDrillBtn" type="button">
+            Start Earthquake Drill
+          </button>
+        </div>
+
+        <div class="section-head">
+          <h3>Quick Actions</h3>
+        </div>
+        <div class="quick-grid">
+          <button class="quick-card" data-nav="drills" type="button">
+            <span class="q-icon">📋</span>
+            <span class="q-title">Live Drills</span>
+            <span class="q-meta" id="homeDrillsMeta">0 / 4 done</span>
+          </button>
+          <button class="quick-card" data-nav="checklist" type="button">
+            <span class="q-icon">🎒</span>
+            <span class="q-title">Go-Bag Kit</span>
+            <span class="q-meta" id="homeKitMeta">0 / 10 packed</span>
+          </button>
+          <button class="quick-card" data-nav="contacts" type="button">
+            <span class="q-icon">📞</span>
+            <span class="q-title">Helplines</span>
+            <span class="q-meta">One-tap call</span>
+          </button>
+          <button class="quick-card danger-card" id="quickSosCard" type="button">
+            <span class="q-icon">🚨</span>
+            <span class="q-title">Emergency SOS</span>
+            <span class="q-meta">Send alert</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- DRILLS VIEW -->
+      <section id="view-drills" class="view" aria-label="Interactive Drills">
+        <div class="section-head">
+          <h2>Interactive Drills</h2>
+          <span class="badge" id="drillsProgressBadge">0 / 4</span>
+        </div>
+        <p class="section-sub">Practice step-by-step response procedures for common emergencies.</p>
+        <div id="drillsList" class="card-list"></div>
+      </section>
+
+      <!-- ACTIVE DRILL RUNNER VIEW -->
+      <section id="view-drill-runner" class="view" aria-label="Drill Runner">
+        <button class="back-btn" id="backToDrillsBtn" type="button">← Back to Drills</button>
+        <div class="runner-card">
+          <div class="runner-head">
+            <span class="runner-icon" id="runnerIcon">🌍</span>
+            <div>
+              <h2 id="runnerTitle">Drill Title</h2>
+              <p id="runnerSubtitle" class="section-sub">Follow each step carefully</p>
+            </div>
+          </div>
+
+          <div class="progress-bar">
+            <div class="progress-fill" id="runnerProgressFill"></div>
+          </div>
+
+          <div class="timer-box">
+            <span class="timer-label">Drill Timer</span>
+            <span class="timer-value" id="runnerTimer">00:00</span>
+          </div>
+
+          <ol id="runnerSteps" class="steps-list"></ol>
+
+          <button class="btn btn-primary btn-block" id="completeDrillBtn" type="button">
+            Mark Drill Complete
+          </button>
+        </div>
+      </section>
+
+      <!-- CHECKLIST VIEW -->
+      <section id="view-checklist" class="view" aria-label="Emergency Kit Checklist">
+        <div class="section-head">
+          <h2>Go-Bag Checklist</h2>
+          <span class="badge" id="kitProgressBadge">0 / 10</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="kitProgressFill"></div>
+        </div>
+        <div id="checklistItems" class="card-list checklist-list"></div>
+        <form id="addKitForm" class="inline-form">
+          <input id="newKitInput" type="text" placeholder="Add custom item..." maxlength="60" required />
+          <button class="btn btn-secondary" type="submit">Add</button>
+        </form>
+      </section>
+
+      <!-- CONTACTS VIEW -->
+      <section id="view-contacts" class="view" aria-label="Emergency Contacts">
+        <div class="section-head">
+          <h2>Emergency Contacts</h2>
+        </div>
+        <p class="section-sub">National helplines and your personal emergency contacts.</p>
+
+        <h3 class="group-label">Official Helplines</h3>
+        <div id="officialContacts" class="card-list"></div>
+
+        <h3 class="group-label">Personal Contacts</h3>
+        <div id="personalContacts" class="card-list"></div>
+
+        <form id="addContactForm" class="stack-form">
+          <input id="contactName" type="text" placeholder="Name (e.g. Mom)" maxlength="40" required />
+          <input id="contactPhone" type="tel" placeholder="Phone number" maxlength="20" required />
+          <button class="btn btn-secondary btn-block" type="submit">+ Add Personal Contact</button>
+        </form>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Primary Navigation">
+      <button class="nav-btn active" data-nav="home" type="button">
+        <span class="nav-icon">🏠</span>
+        <span>Home</span>
+      </button>
+      <button class="nav-btn" data-nav="drills" type="button">
+        <span class="nav-icon">📋</span>
+        <span>Drills</span>
+      </button>
+      <button class="nav-btn" data-nav="checklist" type="button">
+        <span class="nav-icon">🎒</span>
+        <span>Kit</span>
+      </button>
+      <button class="nav-btn" data-nav="contacts" type="button">
+        <span class="nav-icon">📞</span>
+        <span>Contacts</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- SOS Modal -->
+  <div id="sosModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="sosTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="sosTitle">🚨 Emergency SOS</h2>
+        <button id="closeSosBtn" class="icon-close" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="section-sub">If you are in immediate danger, call your local emergency number right away.</p>
+      <div class="sos-actions">
+        <a href="tel:112" class="btn btn-danger btn-block">Call 112 (Emergency)</a>
+        <a href="tel:101" class="btn btn-secondary btn-block">Call 101 (Fire)</a>
+        <a href="tel:108" class="btn btn-secondary btn-block">Call 108 (Ambulance)</a>
+      </div>
+      <div class="sos-message-box">
+        <p class="group-label">Copyable Alert Message</p>
+        <textarea id="sosMessageText" rows="3" readonly>SOS! I need emergency help. Please contact me immediately. Sent via DrillEdu.</textarea>
+        <button id="copySosBtn" class="btn btn-primary btn-block" type="button">Copy Alert Message</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

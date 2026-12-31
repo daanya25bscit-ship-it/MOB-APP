@@ -1,0 +1,371 @@
+const DRILLS = [
+  {
+    id: 'earthquake',
+    title: 'Earthquake Safety',
+    icon: '🌍',
+    duration: '2 min',
+    steps: [
+      'DROP to your hands and knees immediately.',
+      'Take COVER under a sturdy desk or table and protect your head and neck.',
+      'HOLD ON until the shaking completely stops.',
+      'Stay away from glass, windows, and heavy furniture.',
+      'After shaking stops, evacuate calmly via stairs (never elevators).'
+    ]
+  },
+  {
+    id: 'fire',
+    title: 'Fire Evacuation',
+    icon: '🔥',
+    duration: '3 min',
+    steps: [
+      'Alert everyone nearby and pull the nearest fire alarm.',
+      'Stay low beneath smoke and cover your nose and mouth.',
+      'Check doors for heat with the back of your hand before opening.',
+      'Use the nearest staircase—never use elevators.',
+      'Move to the designated assembly point and stay there.'
+    ]
+  },
+  {
+    id: 'flood',
+    title: 'Flood Response',
+    icon: '🌊',
+    duration: '3 min',
+    steps: [
+      'Move immediately to higher ground or an upper floor.',
+      'Avoid walking or driving through moving floodwater.',
+      'Turn off electricity at the main breaker if safe to do so.',
+      'Keep your emergency go-bag and drinking water close.',
+      'Monitor official weather and emergency alerts.'
+    ]
+  },
+  {
+    id: 'cyclone',
+    title: 'Cyclone / Storm',
+    icon: '🌀',
+    duration: '2 min',
+    steps: [
+      'Secure loose outdoor objects and lock all doors and windows.',
+      'Move to an interior room away from windows.',
+      'Keep flashlights, power bank, and battery radio ready.',
+      'Disconnect non-essential electrical appliances.',
+      'Stay indoors until officials declare the storm has passed.'
+    ]
+  }
+];
+
+const DEFAULT_KIT = [
+  { id: 'water', text: 'Drinking water (3L per person)', checked: false },
+  { id: 'food', text: 'Non-perishable snacks & food', checked: false },
+  { id: 'firstaid', text: 'First aid kit & prescriptions', checked: false },
+  { id: 'flashlight', text: 'Flashlight & extra batteries', checked: false },
+  { id: 'powerbank', text: 'Charged phone power bank', checked: false },
+  { id: 'whistle', text: 'Emergency whistle', checked: false },
+  { id: 'docs', text: 'Copies of ID & important docs', checked: false },
+  { id: 'cash', text: 'Emergency cash (small bills)', checked: false },
+  { id: 'mask', text: 'Dust masks (N95)', checked: false },
+  { id: 'blanket', text: 'Blanket or rain poncho', checked: false }
+];
+
+const OFFICIAL_CONTACTS = [
+  { name: 'National Emergency', phone: '112' },
+  { name: 'Fire & Rescue', phone: '101' },
+  { name: 'Ambulance / Medical', phone: '108' },
+  { name: 'Police', phone: '100' },
+  { name: 'Disaster Management', phone: '1078' }
+];
+
+const STORAGE_KEY = 'drilledu_state_v1';
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return {
+    completedDrills: [],
+    kit: DEFAULT_KIT,
+    personalContacts: []
+  };
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+let state = loadState();
+let activeDrill = null;
+let activeStepChecks = [];
+let timerInterval = null;
+let elapsedSeconds = 0;
+
+function showView(viewId) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(`view-${viewId}`).classList.add('active');
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.nav === viewId);
+  });
+
+  if (viewId !== 'drill-runner') stopTimer();
+  updateDashboard();
+}
+
+function updateDashboard() {
+  const drillsDone = state.completedDrills.length;
+  const drillsTotal = DRILLS.length;
+  const kitDone = state.kit.filter(i => i.checked).length;
+  const kitTotal = state.kit.length || 1;
+
+  const score = Math.round(((drillsDone / drillsTotal) * 50) + ((kitDone / kitTotal) * 50));
+
+  document.getElementById('readinessScore').textContent = `${score}%`;
+  document.getElementById('scoreText').textContent = `${score}%`;
+  document.getElementById('scoreRing').style.background =
+    `conic-gradient(var(--primary) ${score}%, var(--surface-2) ${score}%)`;
+
+  document.getElementById('homeDrillsMeta').textContent = `${drillsDone} / ${drillsTotal} done`;
+  document.getElementById('homeKitMeta').textContent = `${kitDone} / ${state.kit.length} packed`;
+  document.getElementById('drillsProgressBadge').textContent = `${drillsDone} / ${drillsTotal}`;
+  document.getElementById('kitProgressBadge').textContent = `${kitDone} / ${state.kit.length}`;
+  document.getElementById('kitProgressFill').style.width = `${Math.round((kitDone / kitTotal) * 100)}%`;
+
+  const tip = document.getElementById('readinessTip');
+  if (score === 100) {
+    tip.textContent = 'Excellent! All drills completed and your emergency kit is fully packed.';
+  } else if (score >= 50) {
+    tip.textContent = 'Good progress! Finish the remaining drills and checklist items.';
+  } else {
+    tip.textContent = 'Complete a drill and pack your emergency kit to boost your score.';
+  }
+}
+
+function renderDrills() {
+  const list = document.getElementById('drillsList');
+  list.innerHTML = '';
+  DRILLS.forEach(drill => {
+    const done = state.completedDrills.includes(drill.id);
+    const card = document.createElement('div');
+    card.className = `item-card ${done ? 'item-done' : ''}`;
+    card.innerHTML = `
+      <div class="item-main">
+        <span class="item-icon">${drill.icon}</span>
+        <div>
+          <div class="item-title">${drill.title}</div>
+          <div class="item-sub">${drill.steps.length} steps • ${drill.duration}${done ? ' • Completed' : ''}</div>
+        </div>
+      </div>
+      <button class="btn ${done ? 'btn-secondary' : 'btn-primary'} btn-sm" type="button">
+        ${done ? 'Replay' : 'Start'}
+      </button>
+    `;
+    card.querySelector('button').addEventListener('click', () => openDrill(drill.id));
+    list.appendChild(card);
+  });
+}
+
+function openDrill(drillId) {
+  activeDrill = DRILLS.find(d => d.id === drillId);
+  if (!activeDrill) return;
+
+  activeStepChecks = activeDrill.steps.map(() => false);
+  document.getElementById('runnerIcon').textContent = activeDrill.icon;
+  document.getElementById('runnerTitle').textContent = activeDrill.title;
+  document.getElementById('runnerSubtitle').textContent = `${activeDrill.steps.length} steps • Tap each step when done`;
+
+  renderRunnerSteps();
+  startTimer();
+  showView('drill-runner');
+}
+
+function renderRunnerSteps() {
+  const list = document.getElementById('runnerSteps');
+  list.innerHTML = '';
+  activeDrill.steps.forEach((step, idx) => {
+    const li = document.createElement('li');
+    li.className = `step-item ${activeStepChecks[idx] ? 'checked' : ''}`;
+    li.innerHTML = `
+      <input type="checkbox" ${activeStepChecks[idx] ? 'checked' : ''} />
+      <span>${step}</span>
+    `;
+    li.addEventListener('click', (e) => {
+      if (e.target.tagName !== 'INPUT') {
+        activeStepChecks[idx] = !activeStepChecks[idx];
+      } else {
+        activeStepChecks[idx] = e.target.checked;
+      }
+      renderRunnerSteps();
+    });
+    list.appendChild(li);
+  });
+
+  const doneCount = activeStepChecks.filter(Boolean).length;
+  const pct = Math.round((doneCount / activeDrill.steps.length) * 100);
+  document.getElementById('runnerProgressFill').style.width = `${pct}%`;
+}
+
+function startTimer() {
+  stopTimer();
+  elapsedSeconds = 0;
+  document.getElementById('runnerTimer').textContent = '00:00';
+  timerInterval = setInterval(() => {
+    elapsedSeconds += 1;
+    const mins = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+    const secs = String(elapsedSeconds % 60).padStart(2, '0');
+    document.getElementById('runnerTimer').textContent = `${mins}:${secs}`;
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function renderChecklist() {
+  const list = document.getElementById('checklistItems');
+  list.innerHTML = '';
+  state.kit.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = `item-card ${item.checked ? 'item-done' : ''}`;
+    card.innerHTML = `
+      <label class="check-row ${item.checked ? 'checked' : ''}">
+        <input type="checkbox" ${item.checked ? 'checked' : ''} />
+        <span>${item.text}</span>
+      </label>
+      <button class="delete-btn" type="button" aria-label="Remove item">✕</button>
+    `;
+    card.querySelector('input').addEventListener('change', (e) => {
+      state.kit[idx].checked = e.target.checked;
+      saveState();
+      renderChecklist();
+      updateDashboard();
+    });
+    card.querySelector('.delete-btn').addEventListener('click', () => {
+      state.kit.splice(idx, 1);
+      saveState();
+      renderChecklist();
+      updateDashboard();
+    });
+    list.appendChild(card);
+  });
+}
+
+function renderContacts() {
+  const official = document.getElementById('officialContacts');
+  official.innerHTML = '';
+  OFFICIAL_CONTACTS.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    card.innerHTML = `
+      <div>
+        <div class="item-title">${c.name}</div>
+        <div class="item-sub">${c.phone}</div>
+      </div>
+      <a class="btn btn-primary btn-sm" href="tel:${c.phone}">Call</a>
+    `;
+    official.appendChild(card);
+  });
+
+  const personal = document.getElementById('personalContacts');
+  personal.innerHTML = '';
+  if (state.personalContacts.length === 0) {
+    personal.innerHTML = `<p class="section-sub">No personal contacts saved yet.</p>`;
+    return;
+  }
+  state.personalContacts.forEach((c, idx) => {
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    card.innerHTML = `
+      <div>
+        <div class="item-title">${c.name}</div>
+        <div class="item-sub">${c.phone}</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <a class="btn btn-secondary btn-sm" href="tel:${c.phone}">Call</a>
+        <button class="delete-btn" type="button" aria-label="Delete contact">✕</button>
+      </div>
+    `;
+    card.querySelector('.delete-btn').addEventListener('click', () => {
+      state.personalContacts.splice(idx, 1);
+      saveState();
+      renderContacts();
+    });
+    personal.appendChild(card);
+  });
+}
+
+// Event Listeners
+document.querySelectorAll('[data-nav]').forEach(el => {
+  el.addEventListener('click', () => showView(el.dataset.nav));
+});
+
+document.getElementById('startQuickDrillBtn').addEventListener('click', () => openDrill('earthquake'));
+document.getElementById('backToDrillsBtn').addEventListener('click', () => showView('drills'));
+
+document.getElementById('completeDrillBtn').addEventListener('click', () => {
+  if (!activeDrill) return;
+  if (!state.completedDrills.includes(activeDrill.id)) {
+    state.completedDrills.push(activeDrill.id);
+    saveState();
+  }
+  renderDrills();
+  showView('drills');
+});
+
+document.getElementById('addKitForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = document.getElementById('newKitInput');
+  const text = input.value.trim();
+  if (!text) return;
+  state.kit.push({ id: `custom_${Date.now()}`, text, checked: false });
+  input.value = '';
+  saveState();
+  renderChecklist();
+  updateDashboard();
+});
+
+document.getElementById('addContactForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const nameInput = document.getElementById('contactName');
+  const phoneInput = document.getElementById('contactPhone');
+  const name = nameInput.value.trim();
+  const phone = phoneInput.value.trim();
+  if (!name || !phone) return;
+  state.personalContacts.push({ name, phone });
+  nameInput.value = '';
+  phoneInput.value = '';
+  saveState();
+  renderContacts();
+});
+
+const sosModal = document.getElementById('sosModal');
+const openSos = () => sosModal.classList.remove('hidden');
+const closeSos = () => sosModal.classList.add('hidden');
+
+document.getElementById('sosHeaderBtn').addEventListener('click', openSos);
+document.getElementById('quickSosCard').addEventListener('click', openSos);
+document.getElementById('closeSosBtn').addEventListener('click', closeSos);
+sosModal.addEventListener('click', (e) => {
+  if (e.target === sosModal) closeSos();
+});
+
+document.getElementById('copySosBtn').addEventListener('click', async () => {
+  const txt = document.getElementById('sosMessageText').value;
+  try {
+    await navigator.clipboard.writeText(txt);
+    document.getElementById('copySosBtn').textContent = 'Copied!';
+    setTimeout(() => {
+      document.getElementById('copySosBtn').textContent = 'Copy Alert Message';
+    }, 1500);
+  } catch (e) {
+    document.getElementById('sosMessageText').select();
+    document.execCommand('copy');
+  }
+});
+
+// Init
+renderDrills();
+renderChecklist();
+renderContacts();
+updateDashboard();
