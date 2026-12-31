@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>Login — DrillEdu</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      background: var(--bg);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 16px;
+      padding: 28px 22px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .auth-title {
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .auth-sub {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .password-wrap input {
+      padding-right: 64px;
+    }
+    .toggle-pw {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+    .auth-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 16px;
+    }
+    .auth-msg {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+    }
+    .auth-msg.error {
+      display: block;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+    .auth-msg.success {
+      display: block;
+      background: var(--success-soft);
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+    .auth-footer {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-icon" aria-hidden="true">🛡️</div>
+        <div>
+          <h1 style="font-size:1.2rem;line-height:1.1;">DrillEdu</h1>
+          <p class="brand-sub">Disaster Preparedness</p>
+        </div>
+      </div>
+
+      <h2 class="auth-title">Welcome Back</h2>
+      <p class="auth-sub">Sign in to access your drills and readiness score.</p>
+
+      <div id="authMsg" class="auth-msg" role="alert"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="emailInput">Email Address</label>
+          <input id="emailInput" type="email" placeholder="you@example.com" autocomplete="email" required />
+        </div>
+
+        <div class="field">
+          <label for="passwordInput">Password</label>
+          <div class="password-wrap">
+            <input id="passwordInput" type="password" placeholder="Enter your password" autocomplete="current-password" required />
+            <button id="togglePasswordBtn" class="toggle-pw" type="button" aria-label="Show password">
+              Show
+            </button>
+          </div>
+        </div>
+
+        <div class="auth-row">
+          <button id="forgotPasswordBtn" class="text-link" type="button">Forgot password?</button>
+        </div>
+
+        <button class="btn btn-primary btn-block" type="submit">Login</button>
+      </form>
+
+      <div class="auth-footer">
+        <a href="index.html" class="text-link" style="text-decoration:none;">← Back to Home</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const emailInput = document.getElementById('emailInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const toggleBtn = document.getElementById('togglePasswordBtn');
+    const forgotBtn = document.getElementById('forgotPasswordBtn');
+    const form = document.getElementById('loginForm');
+    const msg = document.getElementById('authMsg');
+
+    function showMsg(text, type) {
+      msg.textContent = text;
+      msg.className = `auth-msg ${type}`;
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      const isHidden = passwordInput.type === 'password';
+      passwordInput.type = isHidden ? 'text' : 'password';
+      toggleBtn.textContent = isHidden ? 'Hide' : 'Show';
+      toggleBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+    });
+
+    forgotBtn.addEventListener('click', () => {
+      const email = emailInput.value.trim();
+      if (!email) {
+        showMsg('Enter your email address above, then click "Forgot password?" again.', 'error');
+        emailInput.focus();
+        return;
+      }
+      showMsg(`Password reset instructions would be sent to ${email}. (Demo mode)`, 'success');
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!email || !email.includes('@')) {
+        showMsg('Please enter a valid email address.', 'error');
+        emailInput.focus();
+        return;
+      }
+      if (password.length < 4) {
+        showMsg('Please enter your password (at least 4 characters).', 'error');
+        passwordInput.focus();
+        return;
+      }
+
+      localStorage.setItem('drilledu_user_email', email);
+      showMsg('Login successful! Redirecting to DrillEdu...', 'success');
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 600);
+    });
+  </script>
+</body>
+</html>
