@@ -523,10 +523,41 @@ function renderSearch(query = '') {
   if (!results) return;
   const q = query.trim().toLowerCase();
   const pool = [
-    ...DRILLS.map(d => ({ icon: d.icon, title: d.title, text: d.steps.join(' '), action: () => openDrill(d.id) })),
-    ...SAFETY_TIPS.map(t => ({ icon: t.icon, title: t.title, text: `Before: ${t.before} During: ${t.during} After: ${t.after}`, action: () => showView('tips') }))
+    ...DRILLS.map(d => ({
+      icon: d.icon,
+      tag: 'Disaster',
+      title: d.title,
+      text: d.steps.join(' '),
+      action: () => openDrill(d.id)
+    })),
+    {
+      icon: '⛰️',
+      tag: 'Disaster',
+      title: 'Landslide Guide',
+      text: 'Slope warnings, heavy rainfall, evacuation away from landslides.',
+      action: () => { window.location.href = 'disaster.html?topic=landslide'; }
+    },
+    ...SAFETY_TIPS.map(t => ({
+      icon: t.icon,
+      tag: 'Safety Tip',
+      title: `${t.title} Safety Tips`,
+      text: `Before: ${t.before} During: ${t.during} After: ${t.after}`,
+      action: () => showView('tips')
+    })),
+    { icon: '🛡️', tag: 'Prevention', title: 'Flood Prevention', text: 'Keep drains clear, avoid building in floodplains, plant trees and protect wetlands.', action: () => { window.location.href = 'disaster.html?topic=flood'; } },
+    { icon: '🛡️', tag: 'Prevention', title: 'Earthquake Prevention', text: 'Use earthquake-resistant building codes and secure heavy furniture to walls.', action: () => { window.location.href = 'disaster.html?topic=earthquake'; } },
+    { icon: '🛡️', tag: 'Prevention', title: 'Fire Prevention', text: 'Check electrical cords, avoid overloaded sockets, install smoke detectors and extinguishers.', action: () => { window.location.href = 'disaster.html?topic=fire'; } },
+    { icon: '🛡️', tag: 'Prevention', title: 'Cyclone Prevention', text: 'Protect coastal mangroves, secure roofs, and trim weak tree branches.', action: () => { window.location.href = 'disaster.html?topic=cyclone'; } },
+    { icon: '🛡️', tag: 'Prevention', title: 'Landslide Prevention', text: 'Avoid deforestation on steep slopes, build retaining walls and drainage channels.', action: () => { window.location.href = 'disaster.html?topic=landslide'; } },
+    { icon: '🏫', tag: 'Education', title: 'School Safety Drills', text: 'Campus preparedness, evacuation awareness, buddy system, and teacher guidance.', action: () => { window.location.href = 'school-drills.html'; } },
+    { icon: '🚨', tag: 'Education', title: 'Emergency Helplines & Resources', text: 'Verified numbers 112, 1078, 101, 108, 100 and NDMA, IMD, NDRF, WHO links.', action: () => { window.location.href = 'emergency.html'; } },
+    { icon: '🎒', tag: 'Education', title: 'Emergency Go-Bag Checklist', text: 'Water, food, first aid, flashlight, power bank, whistle, ID copies, cash, masks.', action: () => showView('checklist') }
   ];
-  const filtered = q ? pool.filter(p => p.title.toLowerCase().includes(q) || p.text.toLowerCase().includes(q)) : pool;
+  const filtered = q ? pool.filter(p =>
+    p.title.toLowerCase().includes(q) ||
+    p.text.toLowerCase().includes(q) ||
+    p.tag.toLowerCase().includes(q)
+  ) : pool;
 
   results.innerHTML = '';
   if (filtered.length === 0) {
@@ -540,8 +571,11 @@ function renderSearch(query = '') {
       <div class="item-main">
         <span class="item-icon">${item.icon}</span>
         <div>
-          <div class="item-title">${item.title}</div>
-          <div class="item-sub">${item.text.slice(0, 80)}...</div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="item-title">${item.title}</span>
+            <span class="badge" style="font-size:0.68rem;padding:2px 7px;">${item.tag}</span>
+          </div>
+          <div class="item-sub">${item.text.slice(0, 90)}${item.text.length > 90 ? '...' : ''}</div>
         </div>
       </div>
       <button class="btn btn-secondary btn-sm" type="button">Open</button>
@@ -550,6 +584,15 @@ function renderSearch(query = '') {
     results.appendChild(card);
   });
 }
+
+document.getElementById('homeSearchInput')?.addEventListener('input', (e) => {
+  const val = e.target.value;
+  const searchInput = document.getElementById('searchInput');
+  if (searchInput) searchInput.value = val;
+  renderSearch(val);
+  showView('search');
+  if (searchInput) searchInput.focus();
+});
 
 document.getElementById('menuToggleBtn')?.addEventListener('click', () => {
   const nav = document.getElementById('mainNav');
