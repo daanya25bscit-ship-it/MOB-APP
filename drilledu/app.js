@@ -102,9 +102,14 @@ function showView(viewId) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById(`view-${viewId}`).classList.add('active');
 
-  document.querySelectorAll('.nav-btn').forEach(btn => {
+  document.querySelectorAll('.nav-btn, .top-nav-link').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.nav === viewId);
   });
+
+  const mainNav = document.getElementById('mainNav');
+  if (mainNav) mainNav.classList.remove('open');
+  const toggleBtn = document.getElementById('menuToggleBtn');
+  if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
 
   if (viewId !== 'drill-runner') stopTimer();
   updateDashboard();
@@ -364,8 +369,177 @@ document.getElementById('copySosBtn').addEventListener('click', async () => {
   }
 });
 
+// New Navigation Content Data
+const SAFETY_TIPS = [
+  { icon: '🌍', title: 'Earthquakes', text: 'Drop, Cover, and Hold On. Stay away from windows and heavy shelves.' },
+  { icon: '🔥', title: 'Fire Safety', text: 'Crawl low under smoke, test doors for heat, and always use stairs.' },
+  { icon: '🌊', title: 'Floods', text: 'Never walk or drive through moving floodwater. Move to higher ground.' },
+  { icon: '🌀', title: 'Cyclones', text: 'Secure loose outdoor items and stay indoors in an interior room.' },
+  { icon: '🎒', title: 'Go-Bag', text: 'Keep 3 days of water, food, flashlight, first aid, and ID copies ready.' }
+];
+
+const QUIZ_QUESTIONS = [
+  {
+    q: 'What should you do first during an earthquake?',
+    options: ['Run to the elevator', 'Drop, Cover, and Hold On', 'Stand by a window'],
+    answer: 1
+  },
+  {
+    q: 'During a fire, how should you escape a smoky room?',
+    options: ['Stay low beneath the smoke', 'Open all windows wide', 'Take the elevator down'],
+    answer: 0
+  },
+  {
+    q: 'What is the national emergency helpline number?',
+    options: ['112', '555', '9999'],
+    answer: 0
+  },
+  {
+    q: 'What should you do if you encounter moving floodwater?',
+    options: ['Drive slowly through it', 'Turn around and move to higher ground', 'Walk barefoot'],
+    answer: 1
+  }
+];
+
+let quizAnswers = {};
+
+function renderTopics() {
+  const list = document.getElementById('topicsList');
+  if (!list) return;
+  list.innerHTML = '';
+  DRILLS.forEach(d => {
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    card.innerHTML = `
+      <div class="item-main">
+        <span class="item-icon">${d.icon}</span>
+        <div>
+          <div class="item-title">${d.title}</div>
+          <div class="item-sub">${d.steps[0]}</div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" type="button">Practice</button>
+    `;
+    card.querySelector('button').addEventListener('click', () => openDrill(d.id));
+    list.appendChild(card);
+  });
+}
+
+function renderTips() {
+  const list = document.getElementById('tipsList');
+  if (!list) return;
+  list.innerHTML = '';
+  SAFETY_TIPS.forEach(t => {
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    card.innerHTML = `
+      <div class="item-main">
+        <span class="item-icon">${t.icon}</span>
+        <div>
+          <div class="item-title">${t.title}</div>
+          <div class="item-sub">${t.text}</div>
+        </div>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  if (!container) return;
+  container.innerHTML = '';
+  let correct = 0;
+
+  QUIZ_QUESTIONS.forEach((item, qIdx) => {
+    const picked = quizAnswers[qIdx];
+    if (picked === item.answer) correct++;
+
+    const card = document.createElement('div');
+    card.className = 'runner-card';
+    card.innerHTML = `<div class="item-title" style="margin-bottom:10px;">${qIdx + 1}. ${item.q}</div>`;
+
+    const opts = document.createElement('div');
+    opts.style.display = 'flex';
+    opts.style.flexDirection = 'column';
+    opts.style.gap = '6px';
+
+    item.options.forEach((opt, oIdx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-sm ' + (picked === oIdx
+        ? (oIdx === item.answer ? 'btn-primary' : 'btn-danger')
+        : 'btn-secondary');
+      btn.style.justifyContent = 'flex-start';
+      btn.textContent = opt;
+      btn.addEventListener('click', () => {
+        quizAnswers[qIdx] = oIdx;
+        renderQuiz();
+      });
+      opts.appendChild(btn);
+    });
+
+    card.appendChild(opts);
+    container.appendChild(card);
+  });
+
+  document.getElementById('quizScoreBadge').textContent = `${correct} / ${QUIZ_QUESTIONS.length}`;
+}
+
+function renderSearch(query = '') {
+  const results = document.getElementById('searchResults');
+  if (!results) return;
+  const q = query.trim().toLowerCase();
+  const pool = [
+    ...DRILLS.map(d => ({ icon: d.icon, title: d.title, text: d.steps.join(' '), action: () => openDrill(d.id) })),
+    ...SAFETY_TIPS.map(t => ({ icon: t.icon, title: t.title, text: t.text, action: () => showView('tips') }))
+  ];
+  const filtered = q ? pool.filter(p => p.title.toLowerCase().includes(q) || p.text.toLowerCase().includes(q)) : pool;
+
+  results.innerHTML = '';
+  if (filtered.length === 0) {
+    results.innerHTML = `<p class="section-sub">No results found for "${query}".</p>`;
+    return;
+  }
+  filtered.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    card.innerHTML = `
+      <div class="item-main">
+        <span class="item-icon">${item.icon}</span>
+        <div>
+          <div class="item-title">${item.title}</div>
+          <div class="item-sub">${item.text.slice(0, 80)}...</div>
+        </div>
+      </div>
+      <button class="btn btn-secondary btn-sm" type="button">Open</button>
+    `;
+    card.querySelector('button').addEventListener('click', item.action);
+    results.appendChild(card);
+  });
+}
+
+document.getElementById('menuToggleBtn')?.addEventListener('click', () => {
+  const nav = document.getElementById('mainNav');
+  const open = nav.classList.toggle('open');
+  document.getElementById('menuToggleBtn').setAttribute('aria-expanded', String(open));
+});
+
+document.getElementById('resetQuizBtn')?.addEventListener('click', () => {
+  quizAnswers = {};
+  renderQuiz();
+});
+
+document.getElementById('searchInput')?.addEventListener('input', (e) => {
+  renderSearch(e.target.value);
+});
+
 // Init
 renderDrills();
 renderChecklist();
 renderContacts();
+renderTopics();
+renderTips();
+renderQuiz();
+renderSearch();
 updateDashboard();

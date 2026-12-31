@@ -18,15 +18,23 @@
           <p class="brand-sub">Disaster Preparedness</p>
         </div>
       </div>
-      <nav class="top-nav" aria-label="Quick Navigation">
-        <button class="top-nav-link" data-nav="home" type="button">Home</button>
-        <button class="top-nav-link" data-nav="drills" type="button">Drills</button>
-        <button class="top-nav-link" data-nav="checklist" type="button">Kit</button>
-        <button class="top-nav-link" data-nav="contacts" type="button">Contacts</button>
+      <nav class="top-nav" id="mainNav" aria-label="Primary Navigation">
+        <button class="top-nav-link active" data-nav="home" type="button">Home</button>
+        <button class="top-nav-link" data-nav="topics" type="button">Disaster Topics</button>
+        <button class="top-nav-link" data-nav="tips" type="button">Safety Tips</button>
+        <button class="top-nav-link" data-nav="quiz" type="button">Quiz</button>
+        <button class="top-nav-link" data-nav="search" type="button">Search</button>
+        <button class="top-nav-link" data-nav="about" type="button">About Us</button>
+        <button class="top-nav-link" data-nav="contacts" type="button">Contact Us</button>
       </nav>
-      <button id="sosHeaderBtn" class="sos-pill" type="button" aria-label="Open SOS Emergency Panel">
-        SOS
-      </button>
+      <div class="header-actions">
+        <button id="sosHeaderBtn" class="sos-pill" type="button" aria-label="Open SOS Emergency Panel">
+          SOS
+        </button>
+        <button id="menuToggleBtn" class="menu-toggle" type="button" aria-label="Toggle Menu" aria-expanded="false">
+          ☰
+        </button>
+      </div>
     </header>
 
     <!-- Main Scrollable Content -->
@@ -163,9 +171,9 @@
       </section>
 
       <!-- CONTACTS VIEW -->
-      <section id="view-contacts" class="view" aria-label="Emergency Contacts">
+      <section id="view-contacts" class="view" aria-label="Contact Us">
         <div class="section-head">
-          <h2>Emergency Contacts</h2>
+          <h2>Contact Us &amp; Helplines</h2>
         </div>
         <p class="section-sub">National helplines and your personal emergency contacts.</p>
 
@@ -180,6 +188,60 @@
           <input id="contactPhone" type="tel" placeholder="Phone number" maxlength="20" required />
           <button class="btn btn-secondary btn-block" type="submit">+ Add Personal Contact</button>
         </form>
+      </section>
+
+      <!-- DISASTER TOPICS VIEW -->
+      <section id="view-topics" class="view" aria-label="Disaster Topics">
+        <div class="section-head">
+          <h2>Disaster Topics</h2>
+          <span class="badge">4 Guides</span>
+        </div>
+        <p class="section-sub">Learn how to prepare for and respond to major natural and man-made disasters.</p>
+        <div id="topicsList" class="card-list"></div>
+      </section>
+
+      <!-- SAFETY TIPS VIEW -->
+      <section id="view-tips" class="view" aria-label="Safety Tips">
+        <div class="section-head">
+          <h2>Safety Tips</h2>
+        </div>
+        <p class="section-sub">Quick, practical rules to keep yourself and your family safe.</p>
+        <div id="tipsList" class="card-list"></div>
+      </section>
+
+      <!-- QUIZ VIEW -->
+      <section id="view-quiz" class="view" aria-label="Preparedness Quiz">
+        <div class="section-head">
+          <h2>Preparedness Quiz</h2>
+          <span class="badge" id="quizScoreBadge">0 / 4</span>
+        </div>
+        <p class="section-sub">Test your disaster response knowledge.</p>
+        <div id="quizContainer" class="card-list"></div>
+        <button id="resetQuizBtn" class="btn btn-secondary" type="button">Reset Quiz</button>
+      </section>
+
+      <!-- SEARCH VIEW -->
+      <section id="view-search" class="view" aria-label="Search">
+        <div class="section-head">
+          <h2>Search DrillEdu</h2>
+        </div>
+        <p class="section-sub">Search across disaster topics, drills, and safety tips.</p>
+        <input id="searchInput" type="search" placeholder="Type e.g. earthquake, fire, water..." style="margin-bottom: 14px;" />
+        <div id="searchResults" class="card-list"></div>
+      </section>
+
+      <!-- ABOUT US VIEW -->
+      <section id="view-about" class="view" aria-label="About Us">
+        <div class="section-head">
+          <h2>About DrillEdu</h2>
+        </div>
+        <div class="hero-card">
+          <h3 style="margin-bottom: 8px;">Empowering Safer Communities</h3>
+          <p class="section-sub" style="margin-bottom: 10px;">
+            DrillEdu is a mobile-friendly disaster management and preparedness application designed to help students, families, and communities practice emergency drills, pack go-bags, and access vital safety information offline.
+          </p>
+          <p class="item-sub">Built with clean, accessible web technology focused on clarity when seconds count.</p>
+        </div>
       </section>
     </main>
 
