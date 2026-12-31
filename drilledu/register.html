@@ -146,26 +146,37 @@
       msg.className = `auth-msg ${type}`;
     }
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('fullName').value.trim();
       const email = document.getElementById('emailInput').value.trim();
       const phone = document.getElementById('phoneInput').value.trim();
       const password = document.getElementById('passwordInput').value;
-      const confirm = document.getElementById('confirmPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
 
       if (!name) return showMsg('Please enter your full name.', 'error');
       if (!email || !email.includes('@')) return showMsg('Please enter a valid email address.', 'error');
       if (phone.length < 7) return showMsg('Please enter a valid phone number.', 'error');
       if (password.length < 6) return showMsg('Password must be at least 6 characters long.', 'error');
-      if (password !== confirm) return showMsg('Passwords do not match.', 'error');
+      if (password !== confirmPassword) return showMsg('Passwords do not match.', 'error');
 
-      localStorage.setItem('drilledu_user', JSON.stringify({ name, email, phone }));
-      localStorage.setItem('drilledu_user_email', email);
-      showMsg('Account created! Redirecting to DrillEdu...', 'success');
-      setTimeout(() => {
-        window.location.href = 'index.html';
-      }, 700);
+      try {
+        const res = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, phone, password, confirmPassword })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          return showMsg(data.error || 'Registration failed.', 'error');
+        }
+        showMsg('Account created securely! Redirecting to DrillEdu...', 'success');
+        setTimeout(() => {
+          window.location.href = 'index.html';
+        }, 700);
+      } catch (err) {
+        showMsg('Cannot reach the authentication server. Start it with: node drilledu/server.js', 'error');
+      }
     });
   </script>
 </body>

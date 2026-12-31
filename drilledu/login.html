@@ -182,7 +182,7 @@
       showMsg(`Password reset instructions would be sent to ${email}. (Demo mode)`, 'success');
     });
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = emailInput.value.trim();
       const password = passwordInput.value;
@@ -192,17 +192,30 @@
         emailInput.focus();
         return;
       }
-      if (password.length < 4) {
-        showMsg('Please enter your password (at least 4 characters).', 'error');
+      if (!password) {
+        showMsg('Please enter your password.', 'error');
         passwordInput.focus();
         return;
       }
 
-      localStorage.setItem('drilledu_user_email', email);
-      showMsg('Login successful! Redirecting to DrillEdu...', 'success');
-      setTimeout(() => {
-        window.location.href = 'index.html';
-      }, 600);
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showMsg(data.error || 'Login failed. Please check your credentials.', 'error');
+          return;
+        }
+        showMsg(`Welcome back, ${data.user.name}! Redirecting...`, 'success');
+        setTimeout(() => {
+          window.location.href = 'index.html';
+        }, 600);
+      } catch (err) {
+        showMsg('Cannot reach the authentication server. Start it with: node drilledu/server.js', 'error');
+      }
     });
   </script>
 </body>
