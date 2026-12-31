@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>About Us &amp; Contact Us — DrillEdu</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🛡️</div>
+        <div>
+          <h1>DrillEdu</h1>
+          <p class="brand-sub">About &amp; Contact</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="index.html" class="btn btn-secondary btn-sm">← Dashboard</a>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- About Us -->
+      <div class="welcome-hero">
+        <span class="hero-badge">About Us</span>
+        <h2 class="welcome-title">About DrillEdu</h2>
+        <p class="welcome-sub" style="margin-bottom:0;">
+          DrillEdu is a mobile-friendly disaster management and preparedness application built to help students, schools, and families learn how to stay safe before, during, and after emergencies.
+        </p>
+      </div>
+
+      <div class="card-list" style="margin-bottom: 22px;">
+        <div class="runner-card">
+          <h3 style="margin-bottom:6px;color:var(--primary);">🎯 Our Purpose</h3>
+          <p class="item-sub" style="font-size:0.9rem;line-height:1.5;">
+            We believe disaster education should be simple, accessible, and practical. DrillEdu combines clear guides for floods, earthquakes, fires, cyclones, and landslides with interactive drills, safety tips, school drill guidance, verified emergency helplines, and quizzes.
+          </p>
+        </div>
+      </div>
+
+      <!-- Contact Us Form -->
+      <div class="section-head">
+        <h3>Contact Us</h3>
+        <span class="badge">Enquiries</span>
+      </div>
+      <div class="runner-card">
+        <p class="section-sub" style="margin-bottom:12px;">
+          Have a question, suggestion, or feedback about DrillEdu? Send us a message below.
+        </p>
+
+        <div id="contactMsg" style="display:none;padding:10px 12px;border-radius:10px;font-size:0.84rem;margin-bottom:12px;"></div>
+
+        <form id="enquiryForm" class="stack-form" style="margin-top:0;">
+          <input id="enqName" type="text" placeholder="Your Full Name" required />
+          <input id="enqEmail" type="email" placeholder="Your Email Address" required />
+          <input id="enqSubject" type="text" placeholder="Subject (e.g. School Drill Feedback)" required />
+          <textarea id="enqMessage" rows="4" placeholder="Write your message here..." required></textarea>
+          <button class="btn btn-primary btn-block" type="submit">Send Message</button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const form = document.getElementById('enquiryForm');
+    const msg = document.getElementById('contactMsg');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('enqName').value.trim();
+      const email = document.getElementById('enqEmail').value.trim();
+      const message = document.getElementById('enqMessage').value.trim();
+
+      if (!name || !email.includes('@') || message.length < 5) {
+        msg.textContent = 'Please enter your name, a valid email, and a message.';
+        msg.style.cssText = 'display:block;padding:10px 12px;border-radius:10px;font-size:0.84rem;margin-bottom:12px;background:var(--danger-soft);color:var(--danger);border:1px solid #fecaca;';
+        return;
+      }
+
+      msg.textContent = `Thank you, ${name}! Your enquiry has been received. We will respond to ${email}.`;
+      msg.style.cssText = 'display:block;padding:10px 12px;border-radius:10px;font-size:0.84rem;margin-bottom:12px;background:var(--success-soft);color:#166534;border:1px solid #bbf7d0;';
+      form.reset();
+    });
+  </script>
+</body>
+</html>
