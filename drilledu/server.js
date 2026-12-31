@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const { db } = require('./db');
 
 const PORT = process.env.PORT || 3000;
-const ROOT_DIR = __dirname;
+const WEB_DIR = path.join(__dirname, 'www');
 
 const sessions = new Map();
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
@@ -267,9 +267,9 @@ async function handleApi(req, res, pathname) {
 
 function serveStatic(req, res, pathname) {
   let target = pathname === '/' ? '/index.html' : pathname;
-  const filePath = path.normalize(path.join(ROOT_DIR, target));
+  const filePath = path.normalize(path.join(WEB_DIR, target));
 
-  if (!filePath.startsWith(ROOT_DIR) || target.startsWith('/data') || target === '/server.js' || target === '/db.js') {
+  if (!filePath.startsWith(WEB_DIR) || target === '/server.js' || target === '/db.js') {
     res.writeHead(403);
     res.end('Forbidden');
     return;
