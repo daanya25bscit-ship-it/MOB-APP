@@ -371,11 +371,41 @@ document.getElementById('copySosBtn').addEventListener('click', async () => {
 
 // New Navigation Content Data
 const SAFETY_TIPS = [
-  { icon: '🌍', title: 'Earthquakes', text: 'Drop, Cover, and Hold On. Stay away from windows and heavy shelves.' },
-  { icon: '🔥', title: 'Fire Safety', text: 'Crawl low under smoke, test doors for heat, and always use stairs.' },
-  { icon: '🌊', title: 'Floods', text: 'Never walk or drive through moving floodwater. Move to higher ground.' },
-  { icon: '🌀', title: 'Cyclones', text: 'Secure loose outdoor items and stay indoors in an interior room.' },
-  { icon: '🎒', title: 'Go-Bag', text: 'Keep 3 days of water, food, flashlight, first aid, and ID copies ready.' }
+  {
+    icon: '🌍',
+    title: 'Earthquakes',
+    before: 'Secure heavy furniture to walls and identify safe spots under sturdy tables.',
+    during: 'Drop, Cover, and Hold On. Stay away from glass, windows, and elevators.',
+    after: 'Evacuate damaged buildings using stairs, expect aftershocks, and check for gas leaks.'
+  },
+  {
+    icon: '🔥',
+    title: 'Fire Safety',
+    before: 'Install smoke detectors, keep an extinguisher nearby, and plan two exit routes.',
+    during: 'Alert everyone, crawl low under smoke, test doors for heat, and use stairs only.',
+    after: 'Do not re-enter until cleared by firefighters. Seek care for burns or smoke inhalation.'
+  },
+  {
+    icon: '🌊',
+    title: 'Floods',
+    before: 'Know your nearest high ground and keep IDs and medicines in waterproof bags.',
+    during: 'Move to higher ground immediately. Never walk or drive through moving floodwater.',
+    after: 'Return only when declared safe, avoid standing water, and boil drinking water.'
+  },
+  {
+    icon: '🌀',
+    title: 'Cyclones',
+    before: 'Secure loose outdoor items, charge power banks, and store 3 days of water.',
+    during: 'Stay indoors in a windowless room and avoid going out during the calm eye.',
+    after: 'Wait for the official all-clear and stay away from downed power lines and debris.'
+  },
+  {
+    icon: '⛰️',
+    title: 'Landslides',
+    before: 'Learn hillside warning signs like new ground cracks or tilting trees.',
+    during: 'Evacuate away from the slope toward stable ground; protect your head if trapped.',
+    after: 'Stay clear of the slide area due to secondary slides and report blocked roads.'
+  }
 ];
 
 const QUIZ_QUESTIONS = [
@@ -431,14 +461,16 @@ function renderTips() {
   list.innerHTML = '';
   SAFETY_TIPS.forEach(t => {
     const card = document.createElement('div');
-    card.className = 'item-card';
+    card.className = 'runner-card';
     card.innerHTML = `
-      <div class="item-main">
+      <div class="item-main" style="margin-bottom:10px;">
         <span class="item-icon">${t.icon}</span>
-        <div>
-          <div class="item-title">${t.title}</div>
-          <div class="item-sub">${t.text}</div>
-        </div>
+        <div class="item-title" style="font-size:1.05rem;">${t.title}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:0.88rem;">
+        <div><strong style="color:var(--primary);">Before:</strong> <span style="color:var(--muted);">${t.before}</span></div>
+        <div><strong style="color:var(--danger);">During:</strong> <span style="color:var(--muted);">${t.during}</span></div>
+        <div><strong style="color:var(--success);">After:</strong> <span style="color:var(--muted);">${t.after}</span></div>
       </div>
     `;
     list.appendChild(card);
@@ -492,7 +524,7 @@ function renderSearch(query = '') {
   const q = query.trim().toLowerCase();
   const pool = [
     ...DRILLS.map(d => ({ icon: d.icon, title: d.title, text: d.steps.join(' '), action: () => openDrill(d.id) })),
-    ...SAFETY_TIPS.map(t => ({ icon: t.icon, title: t.title, text: t.text, action: () => showView('tips') }))
+    ...SAFETY_TIPS.map(t => ({ icon: t.icon, title: t.title, text: `Before: ${t.before} During: ${t.during} After: ${t.after}`, action: () => showView('tips') }))
   ];
   const filtered = q ? pool.filter(p => p.title.toLowerCase().includes(q) || p.text.toLowerCase().includes(q)) : pool;
 
